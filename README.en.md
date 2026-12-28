@@ -1,8 +1,8 @@
 <div align="center">
 
-[简体中文](README.md)　/　**English**
-
 # Tesla Infotainment Web Simulator
+
+[简体中文](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#tesla-model-3--中文中控屏)　/　**English**
 
 **[▶ Open the simulator](https://lipacey.github.io/Tesla-Infotainment-Web-Simulator/)**　·　[Download offline ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/archive/refs/heads/main.zip)　·　[View fullscreen](docs/screenshots/cn-full-hd.png)
 
@@ -21,7 +21,7 @@ Refreshed Model 3 · Mainland China interface · Live 3D · Offline maps
 
 An AI-built, unofficial browser recreation of the refreshed Model 3 parking screen for mainland China. Rotate and customize the car on the left, and pan, zoom or search real road data on the right. The simulator retains the map position and route while the car fills the display.
 
-The simulator is intended for learning and demonstration. It is independent of Tesla and cannot connect to or control a real vehicle. The on-screen interface stays in Simplified Chinese. Use the language links above to switch between the two guides.
+The simulator is intended for learning and demonstration. It is independent of Tesla and cannot connect to or control a real vehicle. The on-screen interface stays in Simplified Chinese. The [repository home](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#tesla-infotainment-web-simulator) includes both language versions on a single page.
 
 ## Quick start
 
@@ -161,13 +161,15 @@ Live rotation, moving parts and lighting require WebGL 2. A browser without it s
 
 ## Build and test
 
+Use Node.js 18 or later. The build was tested with Node.js 24.
+
 ```powershell
 npm ci
 npm run build:preview
-node server.mjs
+npm run preview
 ```
 
-Open [the static build](http://127.0.0.1:4173/dist/) to test the package under a path prefix. Deploy the contents by uploading the generated folder to a static host. GitHub Pages serves the root of `main` directly, using `.nojekyll`. Keep generated `dist/` out of Git. After changing JavaScript or the model, rebuild and commit the files in `public/local/` so the offline version stays in sync. Run `npm run build:tiles` only when updating decoder dependencies.
+Check [the standalone build](http://127.0.0.1:4174/). This server reads only `dist/`. To test the package under a path prefix, start `node server.mjs` in another terminal and open [the subdirectory](http://127.0.0.1:4173/dist/). Deploy the contents by uploading the generated folder to a static host. GitHub Pages serves the root of `main` directly, using `.nojekyll`. Keep generated `dist/` out of Git. After changing JavaScript or the model, rebuild and commit the files in `public/local/` so the offline version stays in sync. Run `npm run build:tiles` only when updating decoder dependencies.
 
 <details>
 <summary><b>Regression and performance commands</b></summary>
@@ -210,11 +212,11 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 | [`.gitignore`](.gitignore) | Excludes build folders, local caches and private reference material. |
 | [`.nojekyll`](.nojekyll) | Tells GitHub Pages to serve the static files directly. |
 | [`index.html`](index.html) | Starts the display, selecting ES modules over HTTP or the offline bundle on disk. |
-| [`server.mjs`](server.mjs) | Serves the project locally with MIME types and byte ranges for models. |
+| [`server.mjs`](server.mjs) | Serves the source tree or previews only the deployment folder with `--dist`. |
 | [`package.json`](package.json) | Defines npm scripts and build dependencies. |
 | [`package-lock.json`](package-lock.json) | Pins exact package versions and integrity checks for repeatable builds. |
-| [`README.md`](README.md) | Chinese guide, benchmarks and file index. |
-| [`README.en.md`](README.en.md) | English guide with Chinese button labels for reference. |
+| [`README.md`](README.md) | Bilingual guide, demos, performance measurements and file index. |
+| [`README.en.md`](README.en.md) | Standalone English edition with the original Chinese button labels. |
 | [`NOTICE.md`](NOTICE.md) | Lists credits and licensing for models, maps, portraits and libraries. |
 
 <details>
@@ -280,7 +282,7 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 | File | Purpose |
 | --- | --- |
 | [`build-local.mjs`](tools/build-local.mjs) | Builds the disk bundle, compressed vehicle model and offline wrapper. |
-| [`build-preview.mjs`](tools/build-preview.mjs) | Copies runtime files, credits and licenses into dist. |
+| [`build-preview.mjs`](tools/build-preview.mjs) | Builds dist and checks asset paths, filename case and attribution links. |
 | [`build-tiles.mjs`](tools/build-tiles.mjs) | Rebuilds the vector tile decoder and its license notices. |
 | [`pack-vehicle.mjs`](tools/pack-vehicle.mjs) | Repacks model geometry and checks every triangle’s attributes. |
 | [`prepare-map.py`](tools/prepare-map.py) | Extracts, filters and compresses the two local OpenStreetMap datasets. |
