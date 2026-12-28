@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * 零依赖本地静态服务器（仅用于本地学习研究）。
- * 用法：node server.mjs  →  http://127.0.0.1:4173/
+ * node server.mjs         →  http://127.0.0.1:4173/  源码
+ * node server.mjs --dist  →  http://127.0.0.1:4174/  仅预览静态交付目录
  * 也可用任意静态服务器（如 `npx serve .`、`python -m http.server`）。
  */
 import http from 'node:http';
@@ -9,8 +10,14 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
-const PORT = Number(process.env.PORT || process.argv[2] || 4173);
+const args = process.argv.slice(2);
+const preview = args.includes('--dist');
+const ROOT = resolve(fileURLToPath(new URL(preview ? './dist/' : './', import.meta.url)));
+const PORT = Number(process.env.PORT || args.find(arg => !arg.startsWith('--')) || (preview ? 4174 : 4173));
+if (preview && !existsSync(join(ROOT, 'index.html'))) {
+  console.error('找不到 dist/index.html，请先运行 npm run build:preview。');
+  process.exit(1);
+}
 const HOST = process.env.HOST || '127.0.0.1';
 
 const MIME = {
@@ -97,6 +104,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Tesla Model 3 Touchscreen · local learning demo`);
-  console.log(`→ http://${HOST}:${PORT}/`);
+  console.log(`Tesla Model 3 · ${preview ? 'dist 静态部署预览' : '本地开发预览'}`);
+  console.log(`→ http://${HOST}:${server.address().port}/`);
 });
