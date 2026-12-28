@@ -56,6 +56,12 @@ for(const name of [...wanted].sort()){
   await writeFile(dest,content);
   bytes+=(await stat(dest)).size;
 }
+// Check paths against the exact, case-sensitive upload list. A local Windows
+// preview can otherwise hide a missing or mis-capitalized file on a Linux host.
+const entry=await readFile(resolve(out,'index.html'),'utf8');
+for(const [,target] of entry.matchAll(/(?:href|src)\s*=\s*["']\.\/([^"'?#]+)(?:[?#][^"']*)?["']/g)){
+  if(!wanted.has(target))throw Error('Missing entry asset in dist/: '+target);
+}
 const outputFiles=[...wanted];
 if(outputFiles.filter(p=>p.includes('/avatars/')&&p.endsWith('.webp')).length!==10)throw Error('Missing driver portraits');
 for(const n of ['motion','variants']){
@@ -70,4 +76,5 @@ for(const name of outputFiles.filter(n=>n.endsWith('.md'))){
   }
 }
 console.log('静态预览已生成，共 '+wanted.size+' 个文件，'+(bytes/1048576).toFixed(1)+' MiB。');
-console.log('本机预览 http://127.0.0.1:4173/dist/');
+console.log('直接上传整个 dist 文件夹，入口为 dist/index.html。');
+console.log('仅预览部署目录可运行 npm run preview，默认地址 http://127.0.0.1:4174/');
