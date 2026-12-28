@@ -1,0 +1,23 @@
+# Local development and generated output
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+
+# Local archives and research material
+*.zip
+*.bak
+*.tmp
+.env
+.env.*
+.vscode/
+.idea/
+docs/research/
+docs/original-readme.md
+docs/screenshots/0[1-8]-*.png
+public/assets/fonts/
+public/assets/cameras/*.jpg
+public/assets/map/palo-alto-light.png

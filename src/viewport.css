@@ -1,0 +1,77 @@
+/* All coordinates are display units. Only the root scales the physical pixels.
+   The left panel owns the extra width while the handle is being dragged. */
+#leftPanel {
+  --slide-distance:calc(var(--display-width) - var(--split-width));
+  --center-shift:calc((var(--left-grow) + (var(--extra-w) - var(--left-grow)) * var(--expand)) / 2);
+  width:calc(var(--split-width) + var(--slide-distance) * var(--expand));
+  height:var(--park-height);
+}
+#screen.is-sliding #leftPanel {width:calc(var(--split-width) + var(--slide-distance) * var(--expand))}
+#stage {
+  left:var(--center-shift);
+  top:var(--stage-y);
+  height:916px;
+  width:calc(614px + 986px * var(--expand));
+}
+#splitHandle {top:calc(50% - 81px)}
+#leftPanel .swipe-cards {margin-left:var(--center-shift)}
+#leftPanel .wide-search {margin-left:calc(.5 * var(--extra-w))}
+.is-sliding #leftPanel .battery-chip {margin-left:calc(var(--left-grow) * (1 - var(--expand)))}
+.is-sliding #leftPanel .studio-bg {width:var(--display-width)}
+.screen:is(.wide-car,.is-sliding) .studio-bg {
+  mask-image:radial-gradient(ellipse 460px 535px at calc(100% - 112px) 37px,transparent 15%,#0002 36%,#000d 73%,black 97%);
+}
+#mapArea {left:var(--map-left);top:var(--map-top);width:var(--map-width);height:calc(var(--map-height) + 84px)}
+#mapStage {height:var(--map-height)}
+#mapBg {position:absolute;transform-origin:calc(50% - var(--map-width) / 2) calc(50% - var(--map-height) / 2)}
+#cornerMap {inset:0 0 auto auto;width:628px;height:600px}
+#mapStage:not([data-ready=true]) :is(#mapBg,#cornerMap,#originArrow,#chargerTag) {visibility:hidden}
+#mapArea .sheet,#cameraOverlay {width:var(--map-width);height:calc(var(--map-height) - 46px)}
+#cameraOverlay {left:var(--map-left);top:calc(var(--map-top) + 46px)}
+#statusBar :is(.sb-time,.sb-weather) {margin-left:calc((var(--map-width) - 986px) * var(--expand))}
+.wide-car :is(#weatherPop,#clockPop) {left:auto;right:90px}
+.wide-car #clockPop {right:158px}
+#mapArea .energy-page {max-width:986px;margin-inline:auto}
+.pet-layer {width:100%;height:calc(100% - 46px)}
+.pet-card {margin-left:calc(var(--extra-w) / 2);margin-top:var(--stage-y)}
+#dock {width:100%}
+#dockApps,.tray-sheet {margin-left:calc(var(--extra-w) / 2)}
+#dock .temp-group.driver,#driverSeatBtn {margin-left:calc(var(--extra-w) * .18)}
+#dock :is(.volume-group,.passenger-seat-wrap,.temp-group.passenger) {margin-left:calc(var(--extra-w) * .82)}
+#screen[data-temp-split=true] .volume-group {margin-left:var(--extra-w)}
+.temp-popover:not(.full-ac) {margin-inline:calc(var(--extra-w) * .18)}
+.temp-popover.full-ac {width:100%;background:#eee}
+#airPanel {width:1600px;left:calc(var(--extra-w) / 2)}
+/* Extend the dashboard material to both edges without distorting the
+   cabin, the temperature controls or either airflow touch region. */
+.air-stage {--fade:min(48px,calc(var(--extra-w) / 2));mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
+[data-theme=night] .temp-popover.full-ac {background:#28292a}
+/* In a tall, narrow window the vehicle sits over the map. Keep the map
+   usable while changing the camera angle in the independent top panel. */
+.portrait #stage {
+  transform-origin:calc(307px + 493px * var(--expand)) 0;
+  transform:scale(calc(var(--portrait-zoom) - (var(--portrait-zoom) - 1) * .53 * var(--expand)));
+}
+.portrait #leftPanel .studio-bg {mask-image:none}
+.portrait #leftPanel .split-handle {
+  top:auto;bottom:0;left:50%;width:200px;height:32px;
+  transform:translateX(-50%);cursor:ns-resize;z-index:17;
+}
+.portrait #leftPanel .split-handle:after {width:132px;height:6px;background:#85898f66}
+.portrait #leftPanel :is(.wide-search,.swipe-cards) {margin-bottom:19px}
+.portrait .mini-return {display:none}
+.portrait #mapArea {--expand:0!important}
+.portrait #mapStage {pointer-events:auto;z-index:0}
+.portrait #cornerMap {display:none}
+.portrait #mapBg {opacity:1;mask-image:none;transform:none}
+.portrait #mapArea :is(.map-tools,.compass,.search-wrap,.route-card,.ruler,#cityName) {display:revert;opacity:1}
+.portrait #mapArea .map-tools {display:flex}
+.portrait #mapArea .compass {display:grid}
+.portrait #mapArea .map-options:not([hidden]) {display:block}
+.portrait #mapArea #routeDestPin {visibility:visible}
+.portrait #mapArea #statusBar {transform:none}
+.portrait #statusBar .sb-time {left:310px}
+.portrait #statusBar .sb-weather {left:400px}
+.portrait #statusBar .sb-airbag {right:0}
+.portrait #clockPop {left:230px}
+.portrait #weatherPop {left:306px}

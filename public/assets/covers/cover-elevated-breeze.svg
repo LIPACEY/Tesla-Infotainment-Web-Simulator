@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#041c28"/><stop offset=".48" stop-color="#0c4e5d"/><stop offset=".78" stop-color="#3b9c9b"/><stop offset="1" stop-color="#b7e1c9"/></linearGradient>
+    <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6f2d7"/><stop offset="1" stop-color="#b9e8c9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3e4a"/><stop offset="1" stop-color="#03151d"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#sky)"/>
+  <circle cx="420" cy="205" r="138" fill="url(#moon)" opacity=".68"/>
+  <circle cx="420" cy="205" r="55" fill="#f9f3d9" opacity=".95"/>
+  <g opacity=".6" fill="#d6f0e2"><circle cx="76" cy="80" r="1.7"/><circle cx="166" cy="120" r="1.2"/><circle cx="258" cy="60" r="1.5"/><circle cx="520" cy="100" r="1.4"/><circle cx="545" cy="60" r="1.2"/></g>
+  <path d="M0 360 Q90 300 170 350 T340 342 T520 348 T600 330 L600 420 L0 420Z" fill="#083a45" opacity=".85"/>
+  <g fill="none" stroke="#9ad8cc" stroke-width="4" opacity=".6">
+    <path d="M-20 390 C120 300 420 300 620 388"/>
+    <path d="M-20 400 C120 340 420 338 620 398" opacity=".5"/>
+  </g>
+  <g stroke="#e2e9d8" stroke-width="9" opacity=".82">
+    <path d="M54 402V315M112 396V318M176 388V324M240 384V330M310 382V334M380 384V334M448 388V332M520 396V326" />
+  </g>
+  <path d="M0 404 L600 398 L600 430 L0 438Z" fill="#0b2c35"/>
+  <rect y="430" width="600" height="170" fill="url(#water)"/>
+  <g stroke="#59c4bd" fill="none" opacity=".36">
+    <path d="M30 470 H180"/><path d="M240 462 H380"/><path d="M440 478 H570"/><path d="M80 500 H260"/><path d="M330 515 H520"/><path d="M40 548 H190"/><path d="M390 556 H560"/>
+  </g>
+  <g fill="#f5e8a4"><circle cx="70" cy="406" r="5"/><circle cx="140" cy="401" r="4"/><circle cx="220" cy="397" r="4"/><circle cx="300" cy="394" r="4"/><circle cx="390" cy="397" r="4"/><circle cx="480" cy="402" r="4"/><circle cx="558" cy="408" r="4"/></g>
+  <text x="42" y="490" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="5" fill="#bfeade">ELEVATED BREEZE · 02</text>
+  <text x="40" y="545" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="54" font-weight="700" fill="#f3fbf2">高架晚风</text>
+  <text x="44" y="574" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="16" letter-spacing="3" fill="#bfeade">陈屿 / CHEN YU</text>
+</svg>

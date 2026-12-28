@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.glb binary
+*.bin binary
+public/assets/map/*.js -diff linguist-generated=true
+public/local/*.js -diff linguist-generated=true
+src/vendor/** linguist-vendored=true
+src/frames.js linguist-generated=true
+src/style-frames.js linguist-generated=true

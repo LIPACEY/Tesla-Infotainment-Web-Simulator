@@ -1,0 +1,94 @@
+/* 夜间模式。地图使用自己的矢量配色，车漆、封面、镜头及各应用图标保留原色。 */
+#screen[data-theme=night] {
+  color-scheme:dark;
+  --ink:#eef0f3;
+  --sub:#a3a6ac;
+  --hint:#858a92;
+  --slate:#1e2023;
+  --pane:#26282c;
+  --raised:#303338;
+  --button:#393c41;
+  --chosen:#484c52;
+  --edge:#3c3f45;
+  --accent:#7aaaff;
+  --line:#ffffff18;
+  background:var(--slate);
+  color:var(--ink);
+}
+[data-theme=night].screen .left-panel {background:var(--slate)}
+[data-theme=night].wide-car .left-panel {background:transparent}
+[data-theme=night].screen .studio-bg {
+  background:radial-gradient(ellipse 81% 51% at 50% 65%,#393b3e,#292b2e 48%,transparent 100%),
+             linear-gradient(#1c1d20,#242629 80%,#1d1f22);
+}
+[data-theme=night].screen :is(.parked-render,.reverse-render,.drive-render,#carCanvas) {filter:brightness(.87)}
+[data-theme=night].screen :is(.top-gear .selected,.battery-chip,.car-lock,.car-label,.cl-name,.hold-mark,.hud-speed,.rail-car,.rail-arrow:active,.rail-p:active,.rail-car:active,.gear-rail[data-gear=R] .rail-down,.gear-rail[data-gear=D] .rail-up) {color:var(--ink)}
+[data-theme=night].screen :is(.label-charge:before,.leader,.tether,.hud-speed:before) {background:#696b70}
+[data-theme=night].screen :is(.rail-arrow,.rail-p,.rail-car) {background:radial-gradient(ellipse closest-side,#202225 46%,transparent)}
+[data-theme=night].screen :is(.gear-menu,.part-pin,.label-door.is-open) {background:var(--raised);border-color:var(--edge);color:var(--ink)}
+[data-theme=night].screen :is(.gear-menu button,.gear-menu p) {color:var(--sub)}
+[data-theme=night].screen .gear-menu button:hover {background:var(--button)}
+[data-theme=night].screen .gear-menu button[aria-checked=true] {background:#f0f0f0;color:#16171a}
+[data-theme=night].screen .batt-body {background:#55585d}
+[data-theme=night].screen .batt-body i {background:#dbdde1}
+[data-theme=night].screen .is-charging .batt-body i {background:#51c676}
+[data-theme=night].screen .reverse-path {background:linear-gradient(#525f73,#47556aab 50%,#4a556a38)}
+[data-theme=night].screen .drive-road {opacity:.37}
+[data-theme=night].screen :is(.info-card,.wide-search) {background:linear-gradient(152deg,#34363a,#2d2f33);box-shadow:0 3px 12px #0002}
+[data-theme=night].screen :is(.info-card h3,.tyres,.tyres .ic,.wide-search button) {color:#d2d4d9}
+[data-theme=night].screen :is(.info-card p,.info-card small,.cl-state) {color:#a6a9ae}
+[data-theme=night].screen .card-switch button:after {background:#5c6065}
+[data-theme=night].screen .card-switch [aria-pressed=true]:after {background:#eee}
+[data-theme=night].screen .wide-search button:first-child {border-color:var(--edge)}
+[data-theme=night].screen .wide-search button:active {background:var(--button)}
+
+/* 顶栏、导航、地点列表与路线卡片 */
+[data-theme=night].screen .map-area {background:#24272b}
+[data-theme=night].screen .map-area .status-bar {color:var(--ink)}
+[data-theme=night].screen :is(.map-options,.search-results,.route-card,.popover) {background:#2c2e32fa;color:var(--ink);box-shadow:0 8px 30px #0003}
+[data-theme=night].screen :is(.map-options>div,.ns-clear,.rc-battery,.rc-step+.rc-step:before) {background:#202226;color:var(--sub)}
+[data-theme=night].screen :is(.map-options>div button[aria-pressed=true],.nav-search:focus-within,.map-tools button:active,.compass:active) {background:var(--chosen);color:#fff}
+[data-theme=night].screen .map-tools [aria-pressed=true] {color:var(--accent)}
+[data-theme=night].screen :is(.sr-ic,.sr-item:hover,.sr-item.is-active,.pop-btn:not(.primary),.pop-toggle,.pop-profile .pa,.pop-profile:hover,.rc-stat,.rc-step-ic,.rc-close,.rc-btn.ghost) {background:var(--button);color:#d4d8de}
+[data-theme=night].screen :is(.pop-title,.pop-sub,.pop-note,.pop-row span,.pop-forecast span,.map-options small,.sr-heading,.sr-copy small,.sr-meta,.sr-empty,.rc-stat span,.rc-stat b small,.rc-tip,.rc-step-copy small,.rc-title p) {color:var(--sub)}
+[data-theme=night].screen :is(.sr-copy b,.rc-step-copy b,.rc-title h3,.rc-stat b,.pop-row b,.pop-forecast b,.pop-profile b) {color:var(--ink)}
+[data-theme=night].screen :is(.pop-row,.pop-forecast,.rc-foot) {border-color:var(--edge)}
+[data-theme=night].screen :is(.pop-toggle.is-on,.pop-profile.is-active,.rc-pin,.rc-step:first-child .rc-step-ic) {background:#284466;color:#9dbeff}
+[data-theme=night].screen :is(.pop-badge,.rc-step:last-child .rc-step-ic) {background:#1f4737;color:#79da9e}
+[data-theme=night].screen .pop-link {color:var(--accent)}
+
+/* 车辆控制和充电 */
+[data-theme=night].screen :is(.sheet,.app-sheet[data-view]) {
+  --text:var(--ink);--active:var(--chosen);--edge:#3c3f45;--sub:#a3a6ac;
+  background:#202225;color:var(--ink);box-shadow:inset 1px 0 #3c3f45,0 0 8px #1113;
+}
+[data-theme=night].screen :is(.controls-head,.charge-cn-actions,.charge-cn-actions button+button,.low-battery,.rear-pref,.song-row) {border-color:var(--edge)}
+[data-theme=night].screen :is(.ctrl-nav-btn:hover,.cn-row button:hover,.controls-search:focus-within,.charge-cn-card,.choices-cn,.charge-card:not(.is-charging),.charge-info,.phone-row,.cal-event,.sheet-close) {background:var(--raised)}
+[data-theme=night].screen :is(.ctrl-nav-btn.active,.cn-step,.charge-btn:not(.primary):not(.is-stop),.charge-cn-actions button:active,.cal-go,.phone-row-av,.low-battery .cn-row button[aria-pressed=false]) {background:var(--button);color:var(--ink)}
+[data-theme=night].screen :is(.cn-row button,.control-glyph,.charge-cn-ticks,.ch-sub,.ch-top span,.phone-hero p,.cal-copy small,.phone-row-copy small,.charge-info small,.charge-info .ic,.charge-note,.cal-time,.app-eyebrow,.cell-signal small,.phone-row .ic) {color:var(--sub)}
+[data-theme=night].screen :is(.cn-row button[aria-pressed=true],.cn-row button[aria-pressed=true] .control-glyph,.controls-head button:hover,.controls-search input,.phone-row-copy b,.charge-info b,.app-head h2,.cal-date,.cal-copy b,.sheet-close) {color:var(--ink)}
+[data-theme=night].screen :is(.low-battery .cn-row button[aria-pressed=true],.choices-cn button[aria-pressed=true],.phone-row:hover,.cal-event:hover) {background:var(--chosen);color:white}
+[data-theme=night].screen .brightness input {background:linear-gradient(to right,#c4c7cd var(--light),#4b4e55 var(--light)) left center/100% 3px no-repeat}
+[data-theme=night].screen .brightness input::-webkit-slider-thumb,[data-theme=night].screen #ctrlChargeLimit::-webkit-slider-thumb {background:#e1e2e6}
+[data-theme=night].screen :is(.setting-switch i,.detail-toggle i) {background-color:#565a61}
+[data-theme=night].screen :is(.setting-switch [aria-pressed=true] i,.detail-toggle[aria-pressed=true] i) {background:#347aec}
+[data-theme=night].screen :is(.charge-hints,.cal-go) {color:var(--accent)}
+
+/* 能量、后屏幕、媒体与温度面板 */
+[data-theme=night].screen :is(.energy-page,.energy-chart aside b,.energy-chart aside span,.rear-page,.rear-pref [data-rear=lock],.lyrics,.track-name b,.music-tabs [aria-pressed=true],.lyrics h3,.energy-page button[aria-pressed=true]) {color:var(--ink)}
+[data-theme=night].screen :is(.energy-grid,.energy-axis,.energy-bottom section,.energy-chart aside) {border-color:#47494d}
+[data-theme=night].screen :is(.energy-switch,.energy-row i,.energy-row b,.rear-pref button,.browse-history button,.song-row:hover,.song-row[aria-current=true],#songQuery) {background:var(--raised)}
+[data-theme=night].screen .energy-switch button[aria-pressed=true] {background:var(--chosen)}
+[data-theme=night].screen :is(.player-actions button,.music-nav,.browse-history button,.song-row small,.track-name small,.energy-row i) {color:var(--sub)}
+[data-theme=night].screen :is(.player-actions button[data-mact=prev],.player-actions button[data-mact=next],.player-actions button[data-mact=play],#miniTransport button) {color:var(--ink)}
+[data-theme=night].screen :is(.song-row[aria-current=true] b,.player-actions button[aria-pressed=true],.rear-pref .selected) {color:var(--accent)}
+[data-theme=night].screen #mediaProgress {background:linear-gradient(90deg,#ececef var(--played),#43464b var(--played)) center/100% 2px no-repeat}
+[data-theme=night].screen #miniProgress,[data-theme=night].screen #mediaProgress::-webkit-slider-thumb {background:#c5c6c9}
+[data-theme=night].screen .keep-climate {background:#2b2d30f5}
+[data-theme=night].screen .air-stage {background-color:#202225;background-blend-mode:luminosity;isolation:isolate}
+[data-theme=night].screen .air-stage:before {content:"";position:absolute;inset:0;background:linear-gradient(#1d1e21ed,#13161785 26%,#14151888 58%,#1c1e21f9 88%);z-index:-1}
+[data-theme=night].screen .air-stage.rear .air-bottom {background:none}
+[data-theme=night].screen #airPanel button {color:#adb1b7}
+[data-theme=night].screen #airPanel :is(.tab[aria-pressed=true],.keep-climate button[aria-pressed=true]) {color:var(--ink)}
+[data-theme=night].screen #airPanel :is(.air-top [aria-pressed=true]:not(.tab),.air-bottom [aria-pressed=true],.rear-power[aria-pressed=true],.time) {color:var(--accent)}
+[data-theme=night].screen #airPanel .air-bottom .warm[aria-pressed=true] {color:#fb805e}

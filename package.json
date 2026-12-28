@@ -1,0 +1,21 @@
+{
+  "name": "tesla-infotainment-web-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial Tesla Model 3 Highland infotainment simulator for the web with a Chinese UI, interactive 3D car and offline maps.",
+  "homepage": "https://lipacey.github.io/Tesla-Infotainment-Web-Simulator/",
+  "repository": { "type": "git", "url": "git+https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator.git" },
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node tools/build-local.mjs",
+    "build:tiles": "node tools/build-tiles.mjs",
+    "build:preview": "node tools/build-local.mjs && node tools/build-preview.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@mapbox/vector-tile": "2.0.4",
+    "@mapbox/point-geometry": "1.1.0",
+    "pbf": "4.0.1"
+  }
+}

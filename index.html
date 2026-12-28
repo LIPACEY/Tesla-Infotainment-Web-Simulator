@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#000000">
+  <title>Model 3 · 中国大陆版中控屏</title>
+  <meta name="description" content="中国大陆版 Tesla Model 3 焕新版中控屏交互模拟，支持旋转车模、中文地图、空调风向与个性化设置。仅供学习演示，非 Tesla 官方产品。">
+  <link rel="author" href="./NOTICE.md">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191d'/%3E%3Cpath d='M6 9h20v4h-8v11h-4V13H6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/tesla.css">
+  <link rel="stylesheet" href="./src/screens.css">
+  <link rel="stylesheet" href="./src/music.css">
+  <link rel="stylesheet" href="./src/night.css">
+  <link rel="stylesheet" href="./src/motion.css">
+  <link rel="stylesheet" href="./src/simulator.css">
+  <link rel="stylesheet" href="./src/personal.css">
+  <link rel="stylesheet" href="./src/viewport.css">
+<script type="importmap">
+  { "imports": { "three": "./src/vendor/three.module.js", "three/addons/": "./src/vendor/addons/" } }
+</script>
+<link rel="preload" as="image" href="./public/models/highland/parked.webp">
+<link rel="preload" as="script" href="./public/assets/map/hf.js">
+<script>
+  // ES modules are blocked for local files by many browsers.
+  const entry = document.createElement('script');
+  if (location.protocol === 'file:') {
+    entry.src = './public/local/tesla.js';
+  } else {
+    entry.type = 'module';
+    entry.src = './src/tesla.js';
+  }
+  document.head.appendChild(entry);
+</script>
+</head>
+<body>
+  <nav id="simTools" class="sim-tools" aria-label="模拟器工具">
+    <div class="sim-wordmark"><svg viewBox="0 0 62 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="M1 16Q2 12 7 11L18 8Q27 1 36 2Q43 2 54 9L60 10L61 15H57M43 16H19M6 16H1"/>
+      <circle cx="12.5" cy="15.5" r="4.2"/><circle cx="50" cy="15.5" r="4.2"/></svg>MODEL 3</div>
+    <button id="parametersButton" type="button" aria-expanded="false" aria-controls="parametersPanel" title="调整车机参数">
+      <svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+      <span>参数</span>
+    </button>
+    <button type="button" id="fullButton" title="全屏显示车机 (F)" aria-keyshortcuts="F">
+      <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg><span>全屏</span>
+    </button>
+  </nav>
+  <button type="button" id="fullEdge" aria-expanded="false" aria-controls="exitFull" aria-label="显示退出全屏按钮" hidden></button>
+  <button type="button" id="exitFull" class="sim-exit" title="退出全屏 (Esc)" hidden>
+    <svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg>退出全屏
+  </button>
+  <button id="editorShade" type="button" hidden tabindex="-1" aria-label="返回车机"></button>
+  <aside id="parametersPanel" class="sim-panel" hidden aria-labelledby="parameterTitle">
+    <header><h1 id="parameterTitle">车机参数</h1><button type="button" id="closeParameters" aria-label="关闭参数">
+      <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <nav id="paramTabs" class="sim-choices" aria-label="参数分类">
+      <button type="button" data-page="car" aria-pressed="true">车辆</button>
+      <button type="button" data-page="driver" aria-pressed="false">驾驶员</button>
+      <button type="button" data-page="devices" aria-pressed="false">设备</button>
+      <button type="button" data-page="contacts" aria-pressed="false">通讯录</button>
+    </nav>
+    <div class="sim-options" id="carParameters">
+      <section>
+        <h2>车辆外观<span id="paintName"></span></h2>
+        <div class="paint-options" id="simPaint" role="group" aria-label="车漆颜色"></div>
+        <div class="skin-options" role="group" aria-label="车模样式">
+          <button type="button" data-pref="skin" data-value="standard"><img alt="">原车</button>
+          <button type="button" data-pref="skin" data-value="lunar"><img alt="">新春</button>
+          <button type="button" data-pref="skin" data-value="winter"><img alt="">圣诞</button>
+        </div>
+        <p id="paintNotice" hidden>当前设备使用预渲染车模，可以更换外观，无法旋转或查看部件开合。</p>
+      </section>
+      <section>
+        <h2>里程与电量</h2>
+        <label class="sim-field">里程表<span><input type="number" min="0" max="999999" step="1" inputmode="numeric" data-setting="odometer" aria-label="里程表">km</span></label>
+        <label class="sim-field">行程 A<span><input type="number" min="0" max="99999.9" step="0.1" inputmode="decimal" data-setting="tripA" aria-label="行程 A">km</span></label>
+        <label class="sim-field">自充电以来<span><input type="number" min="0" max="9999.9" step="0.1" inputmode="decimal" data-setting="sinceCharge" aria-label="自充电以来">km</span></label>
+        <label class="sim-field">满电续航<span><input type="number" min="100" max="1200" step="1" inputmode="numeric" data-setting="ratedRange" aria-label="满电续航">km</span></label>
+        <label class="sim-level">当前电量<output id="simBattery"></output>
+          <input type="range" min="0" max="100" step="1" data-setting="battery" aria-label="当前电量">
+        </label>
+        <div class="sim-choices" role="group" aria-label="顶部电量显示">
+          <button type="button" data-pref="showPercent" data-value="false">续航里程</button>
+          <button type="button" data-pref="showPercent" data-value="true">百分比</button>
+        </div>
+      </section>
+      <section><h2>屏幕模式</h2>
+        <div class="sim-choices" role="group" aria-label="屏幕模式">
+          <button type="button" data-pref="displayMode" data-value="日间">日间</button>
+          <button type="button" data-pref="displayMode" data-value="夜间">夜间</button>
+          <button type="button" data-pref="displayMode" data-value="自动">自动</button>
+        </div>
+      </section>
+    </div>
+    <div class="sim-options" id="personalOptions" hidden></div>
+    <p id="prefStatus" role="status" hidden></p>
+    <footer><button type="button" id="defaultParameters">恢复默认</button><button type="button" id="applyParameters">完成</button></footer>
+  </aside>
+  <dialog id="personalDialog" aria-labelledby="personalHeading"></dialog>
+  <div class="screen" id="screen" data-gear="P" data-locked="false" data-pet="false" data-temp-split="false" data-climate-auto="false" data-camera="closed" data-sheet="none">
+    <!-- ══════════════════ 左：车辆状态区 ══════════════════ -->
+    <section class="left-panel" id="leftPanel" aria-label="车辆状态">
+      <div class="studio-bg" aria-hidden="true"></div>
+
+      <!-- 3D 舞台 -->
+      <div class="stage" id="stage">
+        <img src="./public/models/highland/parked.webp" alt="" class="parked-render" draggable="false" fetchpriority="high">
+        <img src="./public/models/highland/wide.webp" alt="" class="wide-render parked-render" draggable="false" fetchpriority="low">
+        <div id="orbitFrames" aria-hidden="true"></div>
+        <canvas id="carCanvas" aria-label="Model 3 三维车辆模型，可拖拽旋转、滚轮缩放、双击复位"></canvas>
+
+        <!-- 投影热点（车门 / 充电口等；位置由 Three.js 实时投影） -->
+        <div class="pin-layer" id="hotspots"></div>
+
+        <!-- 车辆引线与部件开关 -->
+        <div class="car-hotspots" id="carHotspots">
+          <button class="car-lock" id="carLockBtn" type="button" aria-label="锁定或解锁车辆" title="点击锁定 / 解锁"></button>
+          <span class="tether tether-lock" aria-hidden="true"></span>
+
+          <button class="car-label label-frunk" type="button" data-part="frunkOpen" aria-label="前备箱">
+            <span class="cl-name">前备箱</span>
+            <span class="cl-state" data-part-state="frunkOpen">打开</span>
+          </button>
+          <span class="leader leader-frunk" aria-hidden="true"></span>
+
+          <button class="car-label label-trunk" type="button" data-part="trunkOpen" aria-label="后备箱">
+            <span class="cl-name">后备箱</span>
+            <span class="cl-state" data-part-state="trunkOpen">打开</span>
+          </button>
+          <span class="leader leader-trunk" aria-hidden="true"></span>
+
+          <button class="car-label label-charge" type="button" data-part="chargePortOpen" aria-label="充电口" title="充电口"></button>
+
+          <button class="car-label label-door" type="button" data-part="doorsOpen" aria-label="车门" title="车门">
+            <span data-icon="door"></span><span class="door-tip">车门</span>
+          </button>
+        </div>
+
+        <div class="drive-hud" id="driveHud" hidden>
+          <div class="hud-speed">
+            <span class="ready">READY</span>
+            <span id="driveSpeed">0</span><small>km/h</small>
+            <svg class="hold-mark" viewBox="0 0 40 28" role="img" aria-label="驻车保持">
+              <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="20" cy="14" r="11.5"/><path d="M7 4Q0 14 7 24M33 4Q40 14 33 24M16 9v10m8-10v10m-8-5h8"/></g>
+            </svg>
+          </div>
+          <div class="hud-limit" aria-label="限速 30 公里每小时">30</div>
+          <div class="reverse-path"><svg viewBox="0 0 42 58"><path d="M16 1h10v35h12L21 57 4 36h12Z" fill="currentColor"/></svg></div>
+          <div class="drive-road"></div>
+          <img src="./public/models/highland/reverse.webp" loading="lazy" alt="" class="reverse-render">
+          <img src="./public/models/highland/drive.webp" loading="lazy" alt="" class="drive-render">
+        </div>
+      </div>
+
+      <!-- 左边缘驾驶模式条 -->
+      <div class="gear-wrap" id="gearWrap">
+        <div class="gear-rail" id="gearRail" role="group" aria-label="驾驶模式条：上滑 D 挡，下滑 R 挡，点按 P 挡">
+          <i class="rail-dotgrid dg-top" aria-hidden="true"></i>
+          <button class="rail-arrow rail-up" id="railUp" type="button" data-rail="up" aria-label="上滑进入 D 挡" title="上滑进入 D 挡">
+            D
+          </button>
+          <div class="rail-body">
+            <button class="rail-car" id="railCar" type="button" data-rail="menu" aria-label="驾驶模式条，点按展开 P R N D" title="点按展开 P / R / N / D">
+              <span data-icon="railCar"></span>
+            </button>
+            <button class="rail-p" id="railPark" type="button" data-rail="park" aria-label="点按进入 P 挡" title="点按进入 P 挡">
+              <span class="rail-gear" id="railGear">P</span>
+            </button>
+          </div>
+          <button class="rail-arrow rail-down" id="railDown" type="button" data-rail="down" aria-label="下滑进入 R 挡" title="下滑进入 R 挡">
+            R
+          </button>
+        </div>
+        <!-- 展开式 P/R/N/D 选择（点按车形图标或从屏幕左缘向右滑出） -->
+        <div class="gear-menu" id="gearMenu" role="menu" aria-label="选择挡位" hidden>
+          <button type="button" role="menuitemradio" data-gear="P" aria-checked="true"><b>P</b><span>驻车</span></button>
+          <button type="button" role="menuitemradio" data-gear="R" aria-checked="false"><b>R</b><span>倒车</span></button>
+          <button type="button" role="menuitemradio" data-gear="N" aria-checked="false"><b>N</b><span>空挡</span></button>
+          <button type="button" role="menuitemradio" data-gear="D" aria-checked="false"><b>D</b><span>前进</span></button>
+          <p>上滑 D · 下滑 R · 点按 P</p>
+        </div>
+      </div>
+
+      <!-- 电量 -->
+      <button class="battery-chip" id="batteryBtn" type="button" aria-label="电量与续航，点击打开充电">
+        <span class="batt-pct" id="batteryPct">65%</span>
+        <span class="range-status" data-icon="dualBattery" aria-hidden="true"></span>
+        <span class="batt-icon" aria-hidden="true">
+          <span class="batt-body"><i id="batteryFill"></i><em class="batt-seg"></em></span>
+          <span class="batt-cap"></span>
+        </span>
+      </button>
+
+      <button class="top-gear" id="topGearBtn" type="button" aria-label="当前 P 挡，点击选择挡位">
+        <span>P</span><span>R</span><span>N</span><span>D</span>
+      </button>
+      <span class="belt-warning" data-icon="safetyBelt" role="img" aria-label="请系好安全带"></span>
+      <button id="splitHandle" class="split-handle" type="button" aria-label="展开车辆视图" title="展开车辆视图"></button>
+
+      <button class="mini-return" aria-label="返回导航分屏" title="返回导航分屏" type="button"></button>
+      <section class="wide-search" aria-label="快捷导航">
+        <button type="button" data-quicknav=""><span data-icon="search"></span>导航</button>
+        <button type="button" data-quicknav="home"><span data-icon="home"></span>住宅</button>
+        <button type="button" data-quicknav="work"><span data-icon="briefcase"></span>公司</button>
+      </section>
+      <section class="swipe-cards" id="parkCards" aria-label="媒体、行程与胎压">
+        <div id="infoCard" class="info-card">
+          <div class="media-source" id="miniPlayer" hidden>
+            <button type="button" id="mediaSourceBtn" aria-label="展开播放器"></button>
+            <div id="miniTransport"></div><span id="miniProgress"></span>
+          </div>
+          <div class="trip-columns" id="trips">
+            <div><h3>当前驾驶</h3><p>0.0 <small>km</small></p><p>0.0 <small>kWh</small></p><p>1 <small>分钟</small></p><p>---- <small>Wh/km</small></p></div>
+            <div><h3>自充电以来</h3><p><span id="sinceKm">52.1</span> <small>km</small></p><p><span id="sinceKWh">9.4</span> <small>kWh</small></p><p>180.7 <small>Wh/km</small></p></div>
+            <div><h3>行程 A</h3><p><span id="tripKm">117.1</span> <small>km</small></p><p><span id="tripKWh">20.0</span> <small>kWh</small></p><p>170.5 <small>Wh/km</small></p></div>
+            <div><h3>里程表</h3><p><span id="totalKm">117</span> <small>km</small></p></div>
+          </div>
+          <div class="tyres" id="tyres" hidden>
+            <div><h3>胎压</h3><p>上次驾驶</p></div><div>2.9 bar<br>2.9 bar</div>
+            <span data-icon="railCar"></span><div>2.9 bar<br>2.9 bar</div>
+          </div>
+        </div>
+        <div class="card-switch" role="group" aria-label="选择卡片">
+          <button type="button" data-card="0" aria-label="媒体"></button>
+          <button type="button" data-card="1" aria-label="行程" aria-pressed="true"></button>
+          <button type="button" data-card="2" aria-label="胎压"></button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ══════════════════ 右：导航地图 ══════════════════ -->
+    <section class="map-area" id="mapArea" aria-label="导航">
+      <div class="map-stage" id="mapStage">
+        <canvas class="map-bg" id="mapBg" width="1972" height="1832" tabindex="0" aria-label="地图，可拖动或用方向键平移，滚轮或加减键缩放"></canvas>
+        <canvas id="cornerMap" width="1479" height="1374" aria-hidden="true"></canvas>
+        <button type="button" id="chargerTag" class="charger-tag" data-map="bolt" aria-label="查看附近充电地点，数量为演示数据" title="充电站 · 示例余位" hidden>
+          <svg viewBox="0 0 48 40" aria-hidden="true"><path d="M16 1H32C51 1 51 31 32 31H30L24 36L18 31H16C-3 31-3 1 16 1Z" fill="#fff" stroke="#fff" stroke-width="2"/>
+            <rect x="1" y="0" width="46" height="29" rx="14.5" fill="#eb574a"/>
+            <path d="m15.9 6-7.2 10h5l-1.2 7 7.1-10.4h-4.7Z" fill="#fff"/>
+          </svg><b>3</b>
+        </button>
+        <div class="origin-arrow" id="originArrow" aria-hidden="true">
+          <svg viewBox="0 0 40 44"><path d="M17.5 6Q20 .5 22.5 6L35 36Q36 40 32 39L23 35Q20 33.7 17 35L8 39Q4 40 5 36Z" fill="#eb5746" stroke="#fff" stroke-width="1.75" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dest-pin" id="routeDestPin" hidden>
+          <span class="dp-bubble" id="routeDestName">目的地</span>
+          <span class="dp-head" data-icon="mapPin"></span>
+          <span class="dp-dot"></span>
+        </div>
+        <div class="map-credit">
+          <div class="ruler" id="ruler"><span id="scaleText">50 m</span></div>
+          <span id="onlineCredits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · </span>
+          <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank" title="OpenStreetMap 数据许可">© OpenStreetMap contributors</a>
+          <button id="cityName" data-map="globe" title="切换地图" type="button">合肥包河</button>
+        </div>
+      </div>
+
+      <header class="status-bar" id="statusBar" aria-label="状态栏">
+        <button class="sb-btn sb-lock" id="topLockBtn" type="button" aria-label="锁定或解锁车辆"></button>
+        <button class="sb-btn sb-profile" id="profileBtn" type="button" data-pop="profilePop" aria-label="驾驶员个人资料">
+          <img id="profileImage" class="driver-photo" alt="" hidden><svg class="profile-check" viewBox="0 0 24 24" fill="none" stroke="#66b95c" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="m6.6 12 3.7 3.6 7-7.3"/></svg><span id="profileName">已保存</span>
+        </button>
+        <button class="sb-btn sb-sentry" id="sentryBtn" type="button" aria-label="哨兵模式" aria-pressed="true"></button>
+        <button class="sb-btn sb-sos" id="sosBtn" type="button" aria-label="紧急呼叫演示">SOS<span data-icon="phoneCN"></span></button>
+        <button class="sb-btn sb-time" id="clockBtn" type="button" data-pop="clockPop" aria-label="日期与时间"><span id="clockText"></span></button>
+        <button class="sb-btn sb-weather" id="weatherBtn" type="button" data-pop="weatherPop" aria-label="天气与空气质量">
+          <span class="weather-line"><i data-icon="sunCN"></i><span id="weatherText">15°</span></span><span class="aqi">AQI 65</span>
+        </button>
+        <button class="sb-btn sb-airbag" id="airbagBtn" type="button" data-pop="airbagPop" aria-label="乘客安全气囊开启">
+          <span data-icon="airbagCN"></span><span class="airbag-copy">PASSENGER<br>AIRBAG <em>ON</em></span>
+        </button>
+      </header>
+      <!-- 导航搜索 -->
+      <div class="search-wrap" id="searchWrap">
+        <form class="nav-search" id="navSearchForm" role="search" autocomplete="off">
+          <span class="ns-ic" data-icon="search"></span>
+          <input id="navSearchInput" type="search" inputmode="search" placeholder="导航" aria-label="搜索目的地或地址" autocomplete="off" spellcheck="false">
+          <button type="button" class="ns-clear" id="navSearchClear" aria-label="清除搜索" hidden><span data-icon="close"></span></button>
+          <button class="ns-submit" type="submit" aria-label="搜索并规划路线"><span data-icon="arrowRight"></span></button>
+        </form>
+        <div class="search-results" id="searchResults" role="listbox" aria-label="搜索建议" hidden></div>
+      </div>
+
+      <!-- 右上角指南针 + 地图工具 -->
+      <button class="compass" id="compassBtn" type="button" aria-label="切换地图方向">
+        <svg viewBox="0 0 66 46" aria-hidden="true">
+          <defs><path id="compassArc" d="M5 38Q33 -2 61 38"/></defs>
+          <text text-anchor="middle"><textPath href="#compassArc" id="directionText" startOffset="50%">北 东 东</textPath></text>
+        </svg>
+        <span class="compass-arrow" id="compassArrow" data-icon="compassCN"></span>
+      </button>
+      <div class="map-tools" id="mapTools" role="group" aria-label="地图工具">
+        <button type="button" data-map="globe" aria-label="地图地区和显示" title="地图地区和显示"><span data-icon="globe"></span></button>
+        <button type="button" data-map="layers" aria-label="模拟路况" title="模拟路况" aria-pressed="false"><span data-icon="signalCN"></span></button>
+        <button type="button" data-map="pin" aria-label="回到车辆位置" title="回到车辆位置"><span data-icon="mapPin"></span></button>
+        <button type="button" data-map="bolt" aria-label="附近充电站" title="附近充电站"><span data-icon="circleBolt"></span></button>
+      </div>
+      <section class="map-options" id="mapOptions" aria-label="地图设置" hidden>
+        <h3>地图设置</h3>
+        <button class="nearby-action" id="locateButton" type="button" data-map="nearby" aria-pressed="false"><span data-icon="mapPin"></span><span id="locateText">定位到我附近</span></button>
+        <small class="nearby-note">仅本次使用。离线范围外会向 OpenFreeMap 请求附近地图，服务可获知大致区域。</small>
+        <div><button type="button" data-area="hf">合肥包河</button><button type="button" data-area="sh">上海静安</button></div>
+        <div><button type="button" data-style="day">日间</button><button type="button" data-style="night">夜间</button></div>
+        <button class="detail-toggle" type="button" data-map="details">显示地点 <i></i></button>
+        <small>离线地图来自 OpenStreetMap<br>位置、路线及路况仅供演示</small>
+      </section>
+      <!-- 搜索建议面板（以下 popover / sheet 均由 JS 填充或切换） -->
+      <div class="popover" id="clockPop" role="dialog" aria-label="日期与时间" hidden></div>
+      <div class="popover" id="weatherPop" role="dialog" aria-label="天气" hidden></div>
+      <div class="popover" id="profilePop" role="dialog" aria-label="个人资料" hidden></div>
+      <div class="popover" id="btPop" role="dialog" aria-label="蓝牙" hidden></div>
+      <div class="popover" id="wifiPop" role="dialog" aria-label="网络" hidden></div>
+      <div class="popover" id="airbagPop" role="dialog" aria-label="乘客安全气囊" hidden></div>
+
+      <!-- 路线 / 目的地卡片 -->
+      <aside class="route-card" id="routeCard" hidden aria-label="路线详情"></aside>
+
+      <!-- 控制 / 设置面板 -->
+      <section class="sheet controls-sheet" id="controlsOverlay" hidden aria-label="控制面板">
+        <div class="controls-head">
+          <div class="controls-search">
+            <span class="cs-ic" data-icon="search"></span>
+            <input id="controlsSearch" type="search" placeholder="在设置中搜索" aria-label="搜索设置" autocomplete="off">
+          </div>
+          <button class="controls-id" type="button" data-pop="profilePop"><img id="settingsImage" class="driver-photo" alt=""><span id="settingsProfile">便利进出</span></button>
+          <span data-icon="bellCN"></span>
+          <button type="button" data-pop="btPop" aria-label="蓝牙" id="btButton"><span data-icon="bluetooth"></span></button>
+          <button type="button" data-pop="wifiPop" id="networkButton" aria-label="车载网络" class="cell-signal"><small>4G</small><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="sheet-close dark" id="controlsClose" type="button" aria-label="关闭控制面板"><span data-icon="close"></span></button>
+        </div>
+        <div class="controls-main">
+          <nav class="controls-nav" id="controlsNav" aria-label="设置分类"></nav>
+          <div class="controls-content" id="controlsContent"></div>
+        </div>
+      </section>
+
+      <!-- 通用 App 面板（媒体 / 充电 / 电话 / 日历） -->
+      <section class="sheet app-sheet" id="appOverlay" hidden aria-label="应用程序面板">
+        <header class="app-head">
+          <div>
+            <span class="app-eyebrow" id="appEyebrow">应用</span>
+            <h2 id="appTitle">媒体</h2>
+          </div>
+          <button class="sheet-close dark" id="appClose" type="button" aria-label="关闭应用"><span data-icon="close"></span></button>
+        </header>
+        <div class="app-body" id="appBody"></div>
+      </section>
+
+      <!-- 应用程序启动器 -->
+    </section>
+
+    <div class="tray-scrim" id="trayScrim" hidden></div>
+    <section class="tray-sheet" id="traySheet" hidden aria-label="应用程序启动器">
+      <button id="customApps" class="custom-apps" type="button" aria-pressed="false">自定义</button>
+      <button class="tray-close" id="trayClose" type="button" aria-label="关闭应用启动器"><span data-icon="close"></span></button>
+      <div class="tray-tools" id="trayTools"></div>
+      <div class="app-grid" id="appGrid"></div>
+    </section>
+
+    <!-- ══════════════════ 全屏层：摄像头 / 宠物模式 ══════════════════ -->
+    <section class="camera-layer" id="cameraOverlay" data-cam="rear" hidden aria-label="摄像头视图">
+      <div class="camera-sides" id="camSides" hidden>
+        <div class="side-feed side-left"><img data-src="./public/assets/cameras/left.webp" alt="模拟左侧视野" draggable="false"></div>
+        <button type="button" class="cam-direction" data-switch-view aria-label="切换前后视角">
+          <span data-icon="railCar"></span>
+        </button>
+        <div class="side-feed side-right"><img data-src="./public/assets/cameras/right.webp" alt="模拟右侧视野" draggable="false"></div>
+      </div>
+      <button class="cam-toggle" id="camSidesToggle" type="button" aria-pressed="false" aria-label="展开侧视摄像头">
+        <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+      </button>
+      <div class="camera-main">
+        <img id="camMainA" alt="摄像头画面" draggable="false">
+        <img id="camMainB" alt="右侧摄像头画面" draggable="false" hidden>
+        <svg class="camera-guides" id="camGuides" viewBox="0 0 986 564" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M190 501 Q279 321 417 223 L421 223 Q285 321 201 501Z M796 501 Q707 321 569 223 L565 223 Q701 321 785 501Z" fill="white"/>
+        </svg>
+        <button class="cam-label" id="camTitle" type="button" aria-label="选择摄像头视角" aria-expanded="false" aria-controls="camTabs">后</button>
+        <div class="camera-controls" hidden>
+          <div class="camera-tabs" id="camTabs" role="tablist" aria-label="摄像头视角">
+            <button type="button" role="tab" data-cam="rear" aria-selected="true">后视</button>
+            <button type="button" role="tab" data-cam="front" aria-selected="false">前视</button>
+            <button type="button" role="tab" data-cam="side" aria-selected="false">侧视</button>
+          </div>
+          <button class="cam-close" id="cameraClose" type="button" aria-label="关闭摄像头">关闭</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pet-layer" id="petOverlay" hidden aria-label="宠物模式">
+      <div class="pet-bg-word" aria-hidden="true">PET</div>
+      <div class="pet-card">
+        <div class="pet-head">
+          <span class="pet-emblem"><span data-icon="pet"></span></span>
+          <div>
+            <span class="pet-eyebrow">宠物模式</span>
+            <h1>车厢温度保持中</h1>
+          </div>
+        </div>
+        <div class="pet-temp-row">
+          <button type="button" class="pet-step" id="petMinus" aria-label="降低宠物模式温度"><span data-icon="minus"></span></button>
+          <div class="pet-temp"><strong id="petTemp">21.0</strong><span>°C</span></div>
+          <button type="button" class="pet-step" id="petPlus" aria-label="升高宠物模式温度"><span data-icon="plus"></span></button>
+        </div>
+        <p class="pet-lead">保持车厢舒适、通风良好。中控屏持续显示车内温度，路过的人也能一眼看到。</p>
+        <div class="pet-chips">
+          <span class="pet-chip"><span data-icon="lockSolid"></span><b id="petLockState">车辆已锁定</b></span>
+          <span class="pet-chip"><span data-icon="fan"></span><b>空调保持运行</b></span>
+          <span class="pet-chip"><span data-icon="battery"></span><b>电量 <span id="petBattery">65%</span></b></span>
+        </div>
+        <div class="pet-foot">
+          <p class="pet-elapsed" id="petElapsed">已开启 00:00 · 请勿将宠物独自留在高温车内过久</p>
+          <button class="pet-close" id="petClose" type="button">关闭宠物模式</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ 底部固定 Dock ══════════════════ -->
+    <footer class="dock" id="dock" aria-label="底部控制栏">
+      <button class="dock-car" id="dockCarBtn" type="button" aria-label="打开控制面板" title="控制">
+        <span data-icon="carFront"></span>
+      </button>
+
+      <div class="temp-group driver">
+        <span class="temp-label" id="driverModeLabel">手动</span>
+        <div class="temp-row">
+          <button class="temp-arrow" type="button" data-temp-side="driver" data-temp-delta="-0.5" aria-label="降低主驾温度"><span data-icon="chevronLeft"></span></button>
+          <button class="temp-value" id="driverTempBtn" type="button" aria-label="主驾温度，点击打开空调"><span id="driverTemp">23.0</span></button>
+          <button class="temp-arrow" type="button" data-temp-side="driver" data-temp-delta="0.5" aria-label="升高主驾温度"><span data-icon="chevronRight"></span></button>
+        </div>
+        <span class="defog-icons" aria-hidden="true"><i data-icon="windshield"></i><i data-icon="rearDefog"></i></span>
+      </div>
+
+      <button class="seat-btn" id="driverSeatBtn" type="button" aria-label="主驾座椅加热，点击切换档位" title="主驾座椅加热"><span data-icon="seatHeat"></span><i class="heat-dots"><b></b><b></b><b></b></i></button>
+
+      <div class="dock-apps" id="dockApps"></div>
+
+      <div class="passenger-seat-wrap">
+        <span class="temp-label seat-label" id="passSeatMode" role="button" tabindex="0" title="乘客座椅加热自动模式">自动</span>
+        <button class="seat-btn" id="passengerSeatBtn" type="button" aria-label="副驾座椅加热，点击切换档位" title="副驾座椅加热"><span data-icon="seatHeat"></span><i class="heat-dots"><b></b><b></b><b></b></i></button>
+      </div>
+
+      <div class="temp-group passenger">
+        <span class="temp-label" id="passengerModeLabel">手动</span>
+        <div class="temp-row">
+          <button class="temp-arrow" type="button" data-temp-side="passenger" data-temp-delta="-0.5" aria-label="降低副驾温度"><span data-icon="chevronLeft"></span></button>
+          <button class="temp-value" id="passengerTempBtn" type="button" aria-label="副驾温度"><span id="passengerTemp">23.0</span></button>
+          <button class="temp-arrow" type="button" data-temp-side="passenger" data-temp-delta="0.5" aria-label="升高副驾温度"><span data-icon="chevronRight"></span></button>
+        </div>
+      </div>
+
+      <div class="volume-group" role="group" aria-label="音量">
+        <button class="vol-btn" id="volDown" type="button" aria-label="降低音量"><span data-icon="chevronLeft"></span></button>
+        <button class="vol-btn vol-speaker" id="muteBtn" type="button" aria-label="静音或取消静音" title="静音 / 取消静音"></button>
+        <button class="vol-btn" id="volUp" type="button" aria-label="提高音量"><span data-icon="chevronRight"></span></button>
+      </div>
+    </footer>
+
+    <!-- 温度弹窗 -->
+    <div class="temp-popover" id="tempPopover" role="dialog" aria-label="温度控制" hidden>
+      <div id="airPanel" hidden></div>
+      <div id="tempAdjust">
+      <div class="tp-head">
+        <span id="tempPopTitle">主驾温度</span>
+        <button class="tp-close" id="tempPopClose" type="button" aria-label="关闭温度控制"><span data-icon="close"></span></button>
+      </div>
+      <div class="tp-value-row">
+        <button class="tp-step" id="tempPopMinus" type="button" aria-label="降低温度"><span data-icon="minus"></span></button>
+        <div class="tp-big"><strong id="tempPopBig">16.0</strong><span>°C</span></div>
+        <button class="tp-step" id="tempPopPlus" type="button" aria-label="升高温度"><span data-icon="plus"></span></button>
+      </div>
+      <div class="tp-actions">
+        <button class="tp-action" id="splitTempBtn" type="button" aria-pressed="false">
+          <span data-icon="sliders"></span><span class="tp-act-copy"><b id="splitTempLabel">拆分</b><small id="splitTempSub">主副驾同步调温</small></span>
+        </button>
+        <button class="tp-action" id="climateAutoBtn" type="button" aria-pressed="false">
+          <span data-icon="fan"></span><span class="tp-act-copy"><b id="climateAutoLabel">自动</b><small id="climateAutoSub">手动风量</small></span>
+        </button>
+      </div>
+      <p class="tp-hint" id="tempPopHint">点击“拆分”后，主驾与副驾可独立设定温度。</p>
+      </div>
+    </div>
+
+    <!-- 全局提示 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- 启动失败兜底 -->
+    <div class="fatal" id="fatalError" hidden>
+      <div class="fatal-card">
+        <h2>页面未能完整启动</h2>
+        <p id="fatalMessage">请确认项目文件完整后重试。</p>
+        <button type="button" id="fatalReload">重新加载</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">此界面需要启用 JavaScript 才能运行。</div></noscript>
+</body>
+</html>

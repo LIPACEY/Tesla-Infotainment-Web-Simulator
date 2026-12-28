@@ -1,0 +1,77 @@
+
+/* Local app views keep the status bar and the vehicle readout visible. */
+.app-sheet[data-view]{background:linear-gradient(120deg,#f6f6f6,#fafafa);border-radius:13px 0 0 0;box-shadow:-5px -4px 32px #282d360e}
+.app-sheet[data-view] .app-head{height:20px;position:absolute;inset:0 0 auto;z-index:4;padding:0}
+.app-sheet[data-view] .app-head>div {display:none}
+.app-sheet[data-view] .app-head:after{content:"";border-radius:8px;background:#dadbdd;width:72px;height:5px;position:absolute;left:calc(50% - 36px);top:8px;opacity:0;transition:opacity .2s}
+.app-sheet[data-view] .app-head:hover:after{opacity:1}
+.app-sheet[data-view] #appClose {position:absolute;right:2px;top:0;opacity:0;width:32px;height:32px}
+.app-sheet[data-view] #appClose:focus-visible,.app-sheet[data-view] .app-head:hover #appClose{opacity:1}
+.app-sheet[data-view] .app-body{padding:0;overflow-x:hidden;scrollbar-width:none}
+.energy-page {padding:0 36px;font-size:16px;color:#505459;font-weight:360;user-select:none}
+.energy-tabs{height:109px;display:flex;align-items:center;gap:7px}
+.energy-tabs b{font-weight:500;padding-right:42px;font-size:18px;margin-left:18px}
+.energy-tabs .ic{width:32px;height:32px}
+.energy-page button {height:48px;min-width:61px;font-size:18px;color:#9d9fa1;font-weight:380;border-radius:6px}
+.energy-page button[aria-pressed=true]{color:#333638}
+.energy-page button:hover,.rear-page button:hover {background:rgba(110,112,116,.085)}
+.energy-summary {display:flex;justify-content:space-between;align-items:center;margin:0 0 15px;font-size:23px}
+.energy-summary .ic{width:20px;height:20px;margin-left:7px;vertical-align:-1px;color:#92959a}
+.energy-summary p {font-size:15px;margin:6px 0 0;color:#939598}
+.energy-page em {font-style:normal;color:#dc9d34}
+.energy-switch {display:flex;background:#eff0f1;border-radius:8px;box-shadow:inset 0 0 0 1px #e8e8e8;padding:2px}
+.energy-switch button{width:114px;font-size:14px;height:44px}
+.energy-switch button[aria-pressed=true]{background:#fafafa;box-shadow:0 1px 3px #00000008}
+.energy-chart{position:relative;height:292px;color:#94979a;font-size:15px}
+.energy-chart small,.energy-label {font-weight:360;font-size:12px;color:#96999c}
+.energy-grid {position:absolute;left:90px;right:177px;display:flex;height:1px;border-top:1px dashed #dedfe1}
+.energy-grid span{position:absolute;left:-90px;white-space:nowrap;top:-11px}
+.energy-chart>svg {position:absolute;left:90px;top:32px;width:615px;height:208px;overflow:visible}
+.energy-chart aside {position:absolute;left:734px;right:0;top:32px;padding:16px 12px;border-left:1px dashed #dedfe1;min-height:203px;}
+.energy-chart aside b,.energy-chart aside span {color:#56595d;font-weight:400}
+.energy-chart aside p {line-height:1.5;margin:17px 0;font-size:14px}
+.energy-chart aside em {display:block;font-size:12px}
+.energy-chart aside span {display:flex;align-items:center;gap:10px;margin-top:2px}
+.energy-chart aside .ic{width:32px;height:25px}
+.energy-axis {position:absolute;top:245px;left:0;right:0;border-top:1.5px solid #d4d6d8}
+.energy-axis span {position:absolute;top:7px;white-space:nowrap;transform:translateX(-50%)}
+.energy-axis span:first-child{transform:none}
+.energy-bottom {display:grid;grid-template-columns:462px 1fr;margin-top:6px}
+.energy-bottom section {padding-right:34px;border-right:1px solid #e7e7e7}
+.energy-label {display:flex;justify-content:space-between;align-items:center;height:30px}
+.energy-row {display:flex;align-items:center;height:86px;gap:17px;font-size:15px}
+.energy-row i {display:grid;place-items:center;width:43px;height:43px;background:#edeeef;border-radius:10px;color:#777b80}
+.energy-row .ic{width:24px;height:24px}
+.energy-row p {margin:4px 0 0;color:#969a9d}
+.energy-row span {margin-left:auto;color:#949799}
+.energy-row b {width:92px;background:#e5e6e8;height:5px;border-radius:4px}
+.energy-row b:before {content:"";display:block;height:5px;width:var(--extra);margin-left:50%;background:#dfab50;border-radius:4px}
+.energy-bottom aside{padding:0 0 0 34px;font-size:15px;line-height:1.6}
+.energy-bottom ul {margin:12px 0;padding:0 0 0 18px}
+.energy-bottom li {padding-left:3px;margin-bottom:14px}
+.rear-page{padding:56px 48px;color:#4a4d51;font-size:18px;font-weight:370}
+.rear-display{padding:33px 33px 0;border-radius:9px;background:#161719;color:#d4d5d7;margin-bottom:38px}
+.rear-preview{position:relative;height:391px;border-radius:6px 6px 0 0;background:#f4f4f4 url('../public/assets/rear-cabin.svg') no-repeat center/cover;color:#404245}
+.rear-clock,.rear-deg{position:absolute;top:13px;font-family:'Universal Sans',var(--font);font-size:16px}
+.rear-clock {left:39px}.rear-deg{right:39px}
+.rear-page button{height:60px;min-width:60px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;gap:11px}
+.rear-page .ic {width:31px;height:31px}
+.rear-preview [data-rear=power]{position:absolute;bottom:83px;left:calc(50% - 30px)}
+.rear-preview button.on,.rear-pref .selected{color:#2e74d3}
+.rear-preview button{color:#8b8e93}
+.rear-flows {display:grid;gap:12px;position:absolute;bottom:18px}
+.rear-flows.left{left:19px;transform:scaleX(-1)}.rear-flows.right{right:19px}
+.rear-locked{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;background:#26272a77;color:#fff;border-radius:6px}
+.rear-bar{height:114px;display:flex;align-items:center;justify-content:space-between;padding:0 54px 24px}
+.rear-bar>div {display:flex;align-items:center;gap:7px;color:white}
+.rear-bar>div button{min-width:26px}
+.rear-bar>div button:not([data-rear=mute]) .ic{width:14px}
+.rear-bar>div .ic{width:24px}
+.rear-bar .selected{position:relative}
+.rear-bar .selected:after{content:"";position:absolute;width:40px;height:4px;bottom:-15px;background:white;border-radius:7px}
+.rear-bar button:hover{background:#333}
+.rear-pref{height:91px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee}
+.rear-pref button {font-size:17px;min-width:124px;color:#a2a4a5;background:#f4f4f4}
+.rear-pref [data-rear=lock]{width:255px;color:#45484c}
+.rear-pref .ic{width:26px;height:26px}
+.air-stage.rear .air-bottom {height:115px;bottom:0;background:linear-gradient(transparent,#efefeffa 52%);padding-top:43px}

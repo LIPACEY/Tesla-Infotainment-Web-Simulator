@@ -1,0 +1,119 @@
+#infoCard {position:relative}
+#infoCard>:is(#miniPlayer,#trips,#tyres){position:absolute;inset:0;width:100%;height:100%}
+.card-switch button:after {transition:background .2s ease,transform .2s ease}
+.card-switch button[aria-pressed=true]:after {transform:scale(1.14)}
+/* Discrete display transitions keep the exiting surface visible while its
+   controls have already left the interaction and keyboard focus order. */
+@supports (transition-behavior:allow-discrete){
+  .screen :is(.sheet,.tray-sheet,.temp-popover,.map-options,.popover) {
+    animation:none;opacity:1;
+    transition:opacity .21s ease-out,translate .34s cubic-bezier(.18,.78,.2,1),display .34s allow-discrete;
+  }
+  .screen .sheet.is-dragging {transition:none}
+  .screen :is(.sheet,.tray-sheet,.temp-popover,.map-options,.popover)[hidden] {
+    opacity:0;translate:0 var(--sheet-exit,90px);pointer-events:none;
+    transition:opacity .17s ease-in,translate .22s cubic-bezier(.38,0,.7,.35),display .22s allow-discrete;
+  }
+  .screen .temp-popover.full-ac {--sheet-exit:215px;z-index:78}
+  .screen .tray-sheet {--sheet-exit:46px}
+  .screen :is(.map-options,.popover) {--sheet-exit:-7px}
+  .screen .sheet:not([hidden]) {translate:0 0}
+  @starting-style {
+    .screen :is(.sheet,.tray-sheet,.temp-popover,.map-options,.popover):not([hidden]) {
+      opacity:0;translate:0 var(--sheet-exit,95px)
+    }
+  }
+}
+/* The split and wide parking views share a single normalized progress. */
+#leftPanel,#mapArea {--expand:0}
+#cornerMap {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:calc(.72 * var(--expand))}
+#mapBg {opacity:calc(1 - var(--expand))}
+#originArrow {rotate:calc((1 - var(--expand)) * var(--direction,0rad))}
+#originArrow,#chargerTag {translate:calc(var(--map-x,0px) * var(--expand)) calc(var(--map-y,0px) * var(--expand))}
+.wide-car:not(.is-sliding) #routeDestPin {visibility:hidden}
+#orbitFrames {display:none;position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:0 0}
+#orbitFrames canvas {display:block;width:900px;height:750px}
+[data-theme=night] #orbitFrames {filter:brightness(.87)}
+.stage.has-frames #orbitFrames {display:block}
+.is-sliding .stage.still-moving .parked-render:not(.wide-render){display:block;transform:translateX(calc(492px * var(--expand))) scale(calc(1 + .68 * var(--expand)));opacity:clamp(0,1.4 - 2 * var(--expand),1)}
+.is-sliding .stage.still-moving .wide-render{display:block;left:215px;top:175px;width:1180px;height:741px;transform:translateX(calc(492px * (var(--expand) - 1))) scale(calc(.6 + .4 * var(--expand)));opacity:clamp(0,2 * var(--expand) - .4,1)}
+.stage.has-frames .parked-render {display:none}
+.is-sliding #leftPanel {width:calc(614px + 986px * var(--expand));background:transparent}
+.is-sliding .studio-bg {
+  /* Clip a fixed-size backdrop in the sliding panel. Resizing it each tick
+     forces a fresh full-screen gradient and mask raster, even on software GL. */
+  width:1600px;will-change:transform;
+  mask-image:radial-gradient(ellipse 460px 535px at 1488px 37px,transparent 15%,#0002 36%,#000d 73%,black 97%);
+}
+.is-sliding .stage:not(.has-frames) #carCanvas {
+  width:1240px;left:-303px;top:41px;
+  transform:translate3d(calc(514px * var(--expand)),calc(3px * var(--expand)),0);
+  pointer-events:none;
+}
+#stage.held-pose #carCanvas {
+  width:var(--pose-width);left:calc(317px - .5 * var(--pose-width));top:41px;
+  transform-origin:50% 50%;
+  transform:translate3d(calc(514px * var(--expand)),calc(3px * var(--expand)),0)
+    scale(calc((1 + .747 * var(--expand)) / (1 + .747 * var(--pose-from))));
+}
+.is-sliding .car-hotspots,.is-sliding .pin-layer {
+  opacity:clamp(0, max((.24 - var(--expand)) * 4.167, (var(--expand) - .76) * 4.167), 1);
+}
+.is-sliding #leftPanel :is(.car-hotspots button,.pin-layer button,.mini-return,#carCanvas){pointer-events:none}
+.is-sliding #leftPanel .car-lock {left:calc(292px + 523px * var(--expand));top:calc(249px - 99px * var(--expand))}
+.is-sliding #leftPanel .label-frunk {left:calc(126px + 364px * var(--expand));top:calc(267px - 15px * var(--expand))}
+.is-sliding #leftPanel .label-trunk {left:calc(471px + 626px * var(--expand));top:calc(209px - 5px * var(--expand))}
+.is-sliding #leftPanel .label-frunk.is-open {top:calc(267px - 116px * var(--expand))}
+.is-sliding #leftPanel .label-trunk.is-open {top:calc(209px - 58px * var(--expand))}
+.is-sliding #leftPanel .label-charge {left:calc(536px + 692px * var(--expand));top:calc(397px - 11px * var(--expand))}
+.is-sliding #leftPanel .label-door {left:calc(389px + 546px * var(--expand));top:calc(476px - 64px * var(--expand))}
+.is-sliding #leftPanel .leader-frunk {left:calc(125px + 363px * var(--expand));top:calc(276px - 18px * var(--expand));height:calc(230px - 59px * var(--expand))}
+.is-sliding #leftPanel .leader-trunk {left:calc(470px + 626px * var(--expand));top:calc(218px - 6px * var(--expand));height:calc(157px - 43px * var(--expand))}
+.is-sliding #leftPanel .label-frunk.is-open + .leader-frunk {top:calc(276px - 117px * var(--expand));height:calc(162px - 74px * var(--expand))}
+.is-sliding #leftPanel .label-trunk.is-open + .leader-trunk {top:calc(218px - 59px * var(--expand));height:calc(95px - 7px * var(--expand))}
+.is-sliding #leftPanel .tether-lock {left:calc(322px + 522px * var(--expand));top:calc(306px - 100px * var(--expand));height:calc(69px + 20px * var(--expand))}
+.is-sliding #leftPanel .swipe-cards {left:15px;width:calc(582px + 12px * var(--expand));transform:translate3d(calc(299px * var(--expand)),0,0)}
+.is-sliding #leftPanel .trip-columns {grid-template-columns:calc(139px + 5px * var(--expand)) calc(140px + 4px * var(--expand)) calc(142px + 2px * var(--expand)) auto}
+.is-sliding #leftPanel .wide-search {
+  display:grid;opacity:clamp(0, (var(--expand) - .48) * 1.93, 1);
+  transform:translate3d(calc(130px * (1 - var(--expand))),0,0);pointer-events:none;
+}
+.is-sliding #leftPanel .battery-chip {
+  right:auto;left:calc(553px - 425px * var(--expand));width:44px;
+  flex-direction:row;justify-content:center;
+}
+.is-sliding #leftPanel .battery-chip :is(.range-status,.batt-pct) {
+  position:absolute;white-space:nowrap;margin:0;right:calc(100% + var(--gap));
+  opacity:clamp(0,max(.46 - var(--expand),var(--expand) - .54) * 5,1);
+}
+.is-sliding #leftPanel .range-status {--gap:4px}
+.is-sliding #leftPanel .batt-pct {--gap:37px}
+.is-sliding #leftPanel.near-wide .battery-chip :is(.range-status,.batt-pct) {
+  right:auto;left:calc(100% + var(--gap));
+}
+.is-sliding #dockApps.default-order :is([data-app=nav],[data-app=rear]){
+  opacity:clamp(0,max(.46 - var(--expand),var(--expand) - .54) * 5,1);
+}
+.is-sliding #statusBar {transform:translateX(calc(20px * var(--expand)))}
+.is-sliding #statusBar .sb-airbag {right:calc(20px * var(--expand))}
+.is-sliding #statusBar .sb-sentry {left:calc(205px + 21px * var(--expand))}
+.is-sliding #statusBar .sb-sos {left:calc(253px + 23px * var(--expand))}
+.is-sliding #statusBar .sb-time {left:calc(310px + 361px * var(--expand))}
+.is-sliding #statusBar .sb-weather {left:calc(400px + 355px * var(--expand))}
+.is-sliding #mapStage {pointer-events:none;z-index:auto}
+.is-sliding #mapStage .map-credit {opacity:clamp(0,max(.25 - var(--expand),var(--expand) - .75) * 4,1)}
+.is-sliding #mapStage .map-bg {mask-image:linear-gradient(to top,rgba(0,0,0,clamp(0,1 - 8 * var(--expand),1)),#000 22%)}
+.is-sliding #cornerMap {mask-image:linear-gradient(to left,rgba(0,0,0,clamp(0,8 * var(--expand) - 7,1)),#000 14%)}
+.is-sliding #mapBg {transform:translate3d(calc(var(--map-x,0px) * var(--expand)),calc(var(--map-y,0px) * var(--expand)),0)}
+.is-sliding #cornerMap {
+  transform:translate3d(calc(var(--map-x,0px) * (var(--expand) - 1)),calc(var(--map-y,0px) * (var(--expand) - 1)),0);
+}
+.is-sliding #mapArea :is(.map-tools,.compass,.search-wrap,.route-card,.ruler,#cityName,.dest-pin) {
+  pointer-events:none;opacity:clamp(0, 1 - var(--expand) * 3.6, 1);
+}
+.is-sliding #mapArea .map-tools,.is-sliding #mapArea .compass {translate:calc(var(--expand) * 160px) 0}
+.is-sliding #mapArea .search-wrap {translate:calc(var(--expand) * 295px) 0}
+.is-sliding .sb-profile:not(.keep-profile) {opacity:clamp(0,max(.46 - var(--expand),var(--expand) - .54) * 4,1)}
+@media(prefers-reduced-motion:reduce){
+  .screen *,.screen *::before,.screen *::after {transition-duration:.001ms!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
