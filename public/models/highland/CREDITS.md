@@ -14,6 +14,10 @@
 
 `parked.webp`、`wide.webp`、`reverse.webp`、`drive.webp` 由上述模型和材质渲染。`public/local/highland.bin` 是针对车机渲染制作的 gzip 压缩副本，双击版的 `public/local/highland.js` 包含同一份数据。构建时按车身部件重排索引，移除被自定义材质替代的原始贴图，保留全部三角面、顶点属性和署名。原始分件文件仍在 `highland.glb`。模型、纹理和上述衍生成果沿用 CC BY 4.0。分享模型或包含模型的图像时请保留署名、许可链接和修改说明。
 
+## 画面资源与复用
+
+所有过渡帧以 `public/` 为基准引用。静态部署时请保留 `models/highland/`、`local/` 和 `assets/` 的相对位置。`models/highland/` 提供车模和图集，`local/` 提供压缩数据与离线脚本，`assets/` 包含[地图](../../assets/map/SOURCES.md)、[头像](../../assets/avatars/SOURCES.md)与相机画面。
+
 本次改版还用同一分件模型制作了以下图像，模型部分的署名与许可同上。
 
 - `motion/` 和 `variants/` 中的过渡帧、各车漆静帧以及新春、圣诞车图使用同一个虚拟相机轨迹。[节日装饰](../../../src/seasonal.js)由本项目另行建模，包括灯笼、结花、福字、鹿角、铃铛和雪花。两种设计均为模拟外观。
