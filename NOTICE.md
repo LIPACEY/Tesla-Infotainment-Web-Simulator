@@ -2,6 +2,12 @@
 
 这是个人发起的非官方界面模拟项目，使用 DeepSeek 和 OpenAI Codex 编写与改进。项目未接入实车，未获 Tesla 官方授权或背书。Tesla、Model 3 及界面中展示的应用名称和标志归各自权利人所有。
 
+## 部署时保留的说明
+
+直接上传 `dist` 时，构建工具已包含本文件及下方链接的署名和许可。转存或重新打包时，请保留这些文件的相对路径。
+
+The static build includes this notice and the linked credits for the [3D model](public/models/highland/CREDITS.md), [maps](public/assets/map/SOURCES.md), [portraits](public/assets/avatars/SOURCES.md), [Three.js](src/vendor/LICENSE) and [tile decoder](src/vendor/tiles/LICENSES.txt). Keep these documents together when redistributing the build.
+
 ## 车辆与画面
 
 2024 Tesla Model 3 模型的作者为 [RBLXSupercars](https://sketchfab.com/RBLXSupercars)，下载页上传者为 brandonleong28。分件版本来自 [e96031413/TESLA-Model3](https://github.com/e96031413/TESLA-Model3)。本项目修改了材质、车身部件、轮盖、灯光和相机，添加节日装饰，并渲染静帧、过渡帧和车库视图。模型采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，详见[署名与修改记录](public/models/highland/CREDITS.md)及[许可原文](public/models/highland/LICENSE-CC-BY-4.0.txt)。
