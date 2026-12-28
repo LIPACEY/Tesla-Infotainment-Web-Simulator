@@ -1,6 +1,11 @@
 # Local development and generated output
 node_modules/
 dist/
+
+# Local Python environments for rendering and browser checks
+.venv/
+venv/
+.pytest_cache/
 __pycache__/
 *.py[cod]
 *.log
