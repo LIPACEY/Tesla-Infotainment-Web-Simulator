@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#000000">
+  <meta name="application-name" content="Model 3 中控屏模拟器">
+  <meta name="apple-mobile-web-app-title" content="Model 3 中控屏">
   <title>Model 3 · 中国大陆版中控屏</title>
   <meta name="description" content="中国大陆版 Tesla Model 3 焕新版中控屏交互模拟，支持旋转车模、中文地图、空调风向与个性化设置。仅供学习演示，非 Tesla 官方产品。">
   <link rel="author" href="./NOTICE.md">
@@ -23,6 +25,8 @@
 <link rel="preload" as="image" href="./public/models/highland/parked.webp">
 <link rel="preload" as="script" href="./public/assets/map/hf.js">
 <script>
+  // Keep asset URLs relative so the same entry works on a domain, under a
+  // GitHub Pages prefix and in a folder copied from the deployment build.
   // ES modules are blocked for local files by many browsers.
   const entry = document.createElement('script');
   if (location.protocol === 'file:') {
