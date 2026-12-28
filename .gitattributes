@@ -1,9 +1,14 @@
+# Use the same source files for Windows checkouts and Linux static hosts.
 * text=auto eol=lf
+
+# Preserve images, geometry and compressed model data byte for byte.
 *.png binary
 *.webp binary
 *.jpg binary
 *.glb binary
 *.bin binary
+
+# Keep generated bundles and third-party code out of language statistics.
 public/assets/map/*.js -diff linguist-generated=true
 public/local/*.js -diff linguist-generated=true
 src/vendor/** linguist-vendored=true
