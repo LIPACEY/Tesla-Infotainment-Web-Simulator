@@ -71,6 +71,31 @@ def reset():
     p.wait_for_selector('.stage.is-deferred')
     expect(loc('#screen')).to_have_attribute('data-gear','P')
 
+def check_layout_recovery():
+    expect(loc('#fatalError')).to_be_hidden()
+    # Read geometry in the same task as the removal, before any observer can
+    # repair the inline values. Both panels must survive on CSS alone.
+    split=loc('#screen').evaluate("""screen=>{
+        for(const name of [...screen.style])if(name.startsWith('--'))screen.style.removeProperty(name);
+        return ['leftPanel','mapStage'].map(id=>{
+            const el=document.getElementById(id);
+            return [el.offsetWidth,el.offsetHeight];
+        });
+    }""")
+    assert split==[[614,916],[986,916]],split
+    p.wait_for_function("document.getElementById('screen').style.getPropertyValue('--map-width')==='986px'")
+    # Restore a damaged declaration at the same viewport size. A stale
+    # resize cache must not skip the repair.
+    for event in ('resize','pageshow','visibilitychange'):
+        result=loc('#screen').evaluate("""(screen,event)=>{
+            screen.style.setProperty('--split-width','0px');
+            screen.style.removeProperty('--map-height');
+            (event==='visibilitychange'?document:window).dispatchEvent(new Event(event));
+            return [screen.style.getPropertyValue('--split-width'),screen.style.getPropertyValue('--map-height')];
+        }""",event)
+        assert result==['614px','916px'],(event,result)
+    print('Parked CSS fallback, live repair and same-size page restoration OK',flush=True)
+
 def check_layout():
     sizes=[(1280,800),(1920,1080),(2560,1080),(1024,768),(3840,2160),(844,390),(390,844),(1024,1024),(1600,1000)]
     for w,h in sizes:
@@ -112,6 +137,7 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         p.wait_for_selector('#screen:not(.is-sliding)')
     p.wait_for_selector('.stage.is-deferred')
+    check_layout_recovery()
     check_layout()
     snap('park-hefei')
     click('#splitHandle')

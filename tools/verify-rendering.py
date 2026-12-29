@@ -5,6 +5,7 @@ Chromium is launched with an isolated profile. Network access is disabled
 for the disk version. Pass --url for the development or static preview.
 """
 import argparse
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -58,7 +59,8 @@ def load(b,mode='worker'):
     assert p.evaluate('requests')==0
     if mode=='worker':
         assert len(p.workers)==1
-        assert p.workers[0].url.startswith('blob:') if local else p.workers[0].url.endswith('/src/map-worker.js')
+        url=p.workers[0].url
+        assert url.startswith('blob:') if local else re.search(r'/src/map-worker(?:-[0-9a-f]{16})?\.js$',url),url
     else:
         assert not p.workers
     return p
