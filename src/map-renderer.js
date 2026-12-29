@@ -8,7 +8,8 @@ function openWorker(){
       const url=URL.createObjectURL(new Blob([__MAP_WORKER_CODE__],{type:'text/javascript'}));
       try{return new Worker(url);}finally{URL.revokeObjectURL(url);}
     }
-    return new Worker('./src/map-worker.js',{type:'module'});
+    const url=typeof __MAP_WORKER_URL__==='string'?__MAP_WORKER_URL__:'./src/map-worker.js';
+    return new Worker(url,{type:'module'});
   }catch{/* Sandboxed and older browsers can still use the same painter. */}
 }
 

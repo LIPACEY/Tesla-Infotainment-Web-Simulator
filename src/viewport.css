@@ -1,5 +1,23 @@
 /* All coordinates are display units. Only the root scales the physical pixels.
    The left panel owns the extra width while the handle is being dragged. */
+/* Keep the parked split visible before boot and when the browser restores
+   a document without its inline measurements. fitScreen overrides these. */
+#screen {
+  --display-width:1600px;
+  --display-height:1000px;
+  --extra-w:0px;
+  --extra-h:0px;
+  --map-left:614px;
+  --map-top:0px;
+  --split-width:614px;
+  --left-grow:0px;
+  --map-width:986px;
+  --map-height:916px;
+  --park-height:916px;
+  --stage-y:0px;
+  --portrait-zoom:1;
+  --expand:0;
+}
 #leftPanel {
   --slide-distance:calc(var(--display-width) - var(--split-width));
   --center-shift:calc((var(--left-grow) + (var(--extra-w) - var(--left-grow)) * var(--expand)) / 2);

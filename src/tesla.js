@@ -11,7 +11,7 @@ import { CTRL_CATS, quickControlsHtml, chargingControlsHtml, sectionHtml } from 
 import { createMap } from './map.js';
 import { identityDefaults, normalizeIdentity, driver, pairedDevice, contacts, portraitUrl, escapeText as esc } from './identity.js';
 import { createExpansion,cardCarousel } from './motion.js';
-import { demoDefaults, normalizeDemo, mountSimulator, fitScreen, rangeKm } from './simulator.js';
+import { demoDefaults, normalizeDemo, mountSimulator, fitScreen, rangeKm } from './simulator.js?v=2';
 import { energyPage, rearPage } from './screens.js';
 import { ventGestures } from './climate.js';
 import { dockItems } from './cn-icons.js';
@@ -2400,7 +2400,6 @@ function handleDocumentClick(e) {
     return;
   }
   if (t.closest('#controlsSearch') || t.closest('.controls-search')) return;
-  if (t.closest('#fatalReload')) { window.location.reload(); return; }
 }
 
 function handleDocumentInput(e) {
@@ -2597,6 +2596,7 @@ function boot() {
   syncAll();
   startTimers();
   fitScreen();
+  window.dispatchEvent(new Event('tesla:ready'));
 }
 
 document.addEventListener('DOMContentLoaded', boot, { once: true });

@@ -20,7 +20,12 @@ export function normalizeDemo(s){
 
 const byId=id=>document.getElementById(id);
 const pixels=value=>value+'px';
-let previousLayout='';
+let previousLayout='',expectedStyles=[];
+// Read the inline declaration only. No layout or computed style is needed
+// to detect that a restored page lost part of its fitted dimensions.
+function layoutIntact(screen){
+  return expectedStyles.every(([name,value])=>screen.style.getPropertyValue(name)===value);
+}
 export function fitScreen(){
   const screen=byId('screen'),tools=byId('simTools'),panel=byId('parametersPanel');
   if(!screen)return;
@@ -36,8 +41,7 @@ export function fitScreen(){
   // Fullscreen, resize and visualViewport can all report one physical resize.
   // Include safe-area offsets and the editor's measured space in the key.
   const layout=[full,left,top,w,h,aw,ah].join('|');
-  if(layout===previousLayout)return;
-  previousLayout=layout;
+  if(layout===previousLayout&&layoutIntact(screen))return;
   const rail=!full&&(aw-h*1.6>=132||(ah<500&&aw>ah*1.24&&!stacked));
   tools.classList.toggle('rail',rail);
   const pad=full?0:rail?70:48;
@@ -76,6 +80,9 @@ export function fitScreen(){
     tools.style.width=rail?'':pixels(tw);
     tools.style.top=pixels(top+(rail?cy:Math.max(0,cy-500*s-pad)));
   }
+  previousLayout=layout;
+  expectedStyles=[...Object.keys(styles),'--portrait-zoom','left','top','transform']
+    .map(name=>[name,screen.style.getPropertyValue(name)]);
 }
 
 // WebKit on phones and embedded previews can reject native fullscreen.
@@ -230,7 +237,20 @@ export function mountSimulator({state,onChange,onPersonal,roadMap}){
     }
   },true);
   window.visualViewport?.addEventListener('resize',fitScreen);
+  window.addEventListener('pageshow',fitScreen);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)fitScreen();});
+  // Only watch the root. Dragging, map updates and 3D frames change its
+  // children and never trigger this observer.
+  const screen=byId('screen');
+  let repairing=false;
+  new MutationObserver(()=>{
+    if(repairing||layoutIntact(screen))return;
+    // A second observer rewriting the same declarations must not lock
+    // the browser in a loop of microtasks. CSS covers that case too.
+    repairing=true;
+    fitScreen();
+    requestAnimationFrame(()=>{repairing=false;});
+  }).observe(screen,{attributes:true,attributeFilter:['style']});
   fitScreen();
   return {refresh,edit:page=>setOpen(true,false,page),refreshPersonal:()=>{
     if(!panel.hidden&&!panel.contains(document.activeElement))personal.redraw();
