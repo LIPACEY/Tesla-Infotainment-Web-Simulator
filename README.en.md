@@ -29,6 +29,7 @@ The simulator is intended for learning and demonstration. It is independent of T
 - **Offline**　[Download the ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/archive/refs/heads/main.zip), extract the whole project, and open `index.html`. Keep `src/` and `public/` beside it. The car and both built-in maps work offline.
 - **Local server**　Run `node server.mjs` and open [127.0.0.1:4173](http://127.0.0.1:4173/). This lets you test local HTTP modules and browser location.
 - **Drag-and-drop hosting**　Drop the `dist` folder into your static host's upload area. If you are starting from source, run `npm ci` and `npm run build:preview` to create it first. The deployed root should contain `index.html`, `src/` and `public/`. Enable HTTPS for the optional location feature.
+- **Updating a live site**　Rebuild and upload the whole `dist/` folder. The stylesheet, startup script and map worker get new filenames when their content changes. If only the dock appears, refresh the page or press <kbd>Ctrl</kbd> + <kbd>F5</kbd> on a PC. In the car, close and reopen the tab while parked. Keep site data to preserve saved driver profiles and vehicle settings.
 
 ![The 1920 × 1080 layout with the parked vehicle and Hefei map](docs/screenshots/cn-full-hd.png)
 
@@ -282,7 +283,7 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 | File | Purpose |
 | --- | --- |
 | [`build-local.mjs`](tools/build-local.mjs) | Builds the disk bundle, compressed vehicle model and offline wrapper. |
-| [`build-preview.mjs`](tools/build-preview.mjs) | Builds dist and checks asset paths, filename case and attribution links. |
+| [`build-preview.mjs`](tools/build-preview.mjs) | Builds versioned startup assets and checks deployment paths and credits. |
 | [`build-tiles.mjs`](tools/build-tiles.mjs) | Rebuilds the vector tile decoder and its license notices. |
 | [`pack-vehicle.mjs`](tools/pack-vehicle.mjs) | Repacks model geometry and checks every triangle’s attributes. |
 | [`prepare-map.py`](tools/prepare-map.py) | Extracts, filters and compresses the two local OpenStreetMap datasets. |
@@ -296,7 +297,7 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 | [`measure-startup.py`](tools/measure-startup.py) | Measures initial resources, paint timing and long tasks over three seconds. |
 | [`measure-interactions.py`](tools/measure-interactions.py) | Measures callback intervals for map, airflow and car rotation gestures. |
 | [`measure-motion.py`](tools/measure-motion.py) | Measures animation cadence as the car expands and returns. |
-| [`verify.py`](tools/verify.py) | Tests layout sizes, vehicle interactions, maps, settings and apps. |
+| [`verify.py`](tools/verify.py) | Tests split-screen recovery, resizing, vehicle controls, maps, settings and apps. |
 | [`verify-interactions.py`](tools/verify-interactions.py) | Tests themes, fullscreen, gesture reversal, dual vents and location errors. |
 | [`verify-personalization.py`](tools/verify-personalization.py) | Checks cropping, profile switches, linked devices and storage recovery. |
 | [`verify-rendering.py`](tools/verify-rendering.py) | Checks map rendering, rotation and deferred model loading. |
