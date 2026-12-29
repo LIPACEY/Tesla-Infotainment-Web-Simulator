@@ -1,6 +1,6 @@
 {
   "name": "tesla-infotainment-web-simulator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Unofficial Tesla Model 3 Highland infotainment simulator for the web with a Chinese UI, interactive 3D car and offline maps.",
