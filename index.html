@@ -11,6 +11,14 @@
   <meta name="description" content="中国大陆版 Tesla Model 3 焕新版中控屏交互模拟，支持旋转车模、中文地图、空调风向与个性化设置。仅供学习演示，非 Tesla 官方产品。">
   <link rel="author" href="./NOTICE.md">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191d'/%3E%3Cpath d='M6 9h20v4h-8v11h-4V13H6z' fill='%23fff'/%3E%3C/svg%3E">
+  <!-- Recovery must remain readable even if the main stylesheet is missing. -->
+  <style>
+    #fatalError:not([hidden]) {position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:#101113d9;color:#1c1e21;font:16px/1.5 system-ui,sans-serif}
+    .fatal-card {box-sizing:border-box;width:min(100%,480px);padding:28px 30px;background:#fff;border-radius:22px;box-shadow:0 20px 70px #0003}
+    .fatal-card h2 {margin:0;font-size:21px}
+    .fatal-card p {margin:10px 0 20px;font-size:15px;color:#535860}
+    .fatal-card button {padding:12px 23px;border:0;border-radius:10px;background:#1e2023;color:white;font:600 15px system-ui,sans-serif;cursor:pointer}
+  </style>
   <link rel="stylesheet" href="./src/tesla.css">
   <link rel="stylesheet" href="./src/screens.css">
   <link rel="stylesheet" href="./src/music.css">
@@ -18,7 +26,7 @@
   <link rel="stylesheet" href="./src/motion.css">
   <link rel="stylesheet" href="./src/simulator.css">
   <link rel="stylesheet" href="./src/personal.css">
-  <link rel="stylesheet" href="./src/viewport.css">
+  <link rel="stylesheet" href="./src/viewport.css?v=2">
 <script type="importmap">
   { "imports": { "three": "./src/vendor/three.module.js", "three/addons/": "./src/vendor/addons/" } }
 </script>
@@ -28,14 +36,52 @@
   // Keep asset URLs relative so the same entry works on a domain, under a
   // GitHub Pages prefix and in a folder copied from the deployment build.
   // ES modules are blocked for local files by many browsers.
-  const entry = document.createElement('script');
-  if (location.protocol === 'file:') {
-    entry.src = './public/local/tesla.js';
-  } else {
-    entry.type = 'module';
-    entry.src = './src/tesla.js';
-  }
-  document.head.appendChild(entry);
+  (() => {
+    const local = location.protocol === 'file:';
+    const entry = document.createElement('script');
+    function report(message) {
+      const panel = document.getElementById('fatalError');
+      if (!panel) {
+        document.addEventListener('DOMContentLoaded', () => report(message), {once:true});
+        return;
+      }
+      document.getElementById('fatalMessage').textContent = message;
+      document.getElementById('fatalReload').onclick = () => {
+        if (local) return location.reload();
+        const url = new URL(location.href);
+        url.searchParams.set('refresh', Date.now());
+        location.replace(url.href);
+      };
+      panel.hidden = false;
+    }
+    const timeout = setTimeout(() => report('启动时间较长，可以继续等待或重新加载。已保存的设置会保留。'), 15000);
+    entry.onerror = () => {
+      clearTimeout(timeout);
+      report(local ? '启动文件缺失，请完整解压后打开。' : '车机程序加载失败，请检查网络后重新加载。');
+    };
+    window.addEventListener('tesla:ready', () => {
+      clearTimeout(timeout);
+      // A failed stylesheet can still have a CSSStyleSheet object in Chrome.
+      // Check what was actually rendered, including zero-sized split panels.
+      const screen = document.getElementById('screen');
+      if (getComputedStyle(screen).position !== 'fixed' ||
+          ['leftPanel','mapArea'].some(id => {
+            const el = document.getElementById(id);
+            return !el.offsetWidth || !el.offsetHeight;
+          })) {
+        report('界面样式加载失败，请重新加载。');
+      } else {
+        document.getElementById('fatalError').hidden = true;
+      }
+    }, {once:true});
+    if (local) {
+      entry.src = './public/local/tesla.js';
+    } else {
+      entry.type = 'module';
+      entry.src = './src/tesla.js?v=2';
+    }
+    document.head.appendChild(entry);
+  })();
 </script>
 </head>
 <body>
@@ -490,16 +536,16 @@
     <!-- 全局提示 -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- 启动失败兜底 -->
-    <div class="fatal" id="fatalError" hidden>
-      <div class="fatal-card">
-        <h2>页面未能完整启动</h2>
-        <p id="fatalMessage">请确认项目文件完整后重试。</p>
-        <button type="button" id="fatalReload">重新加载</button>
-      </div>
-    </div>
   </div>
 
+  <!-- Keep recovery accessible even if the display has never been fitted. -->
+  <div id="fatalError" role="alert" hidden>
+    <div class="fatal-card">
+      <h2>页面未能完整启动</h2>
+      <p id="fatalMessage">请确认项目文件完整后重试。</p>
+      <button type="button" id="fatalReload">重新加载</button>
+    </div>
+  </div>
   <noscript><div class="noscript">此界面需要启用 JavaScript 才能运行。</div></noscript>
 </body>
 </html>
