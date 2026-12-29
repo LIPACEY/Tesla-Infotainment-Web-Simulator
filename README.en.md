@@ -2,9 +2,9 @@
 
 # Tesla Infotainment Web Simulator
 
-[简体中文](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#tesla-model-3--中文中控屏)　/　**English**
+[简体中文](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#readme)　/　**English**
 
-**[▶ Open the simulator](https://lipacey.github.io/Tesla-Infotainment-Web-Simulator/)**　·　[Download offline ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/archive/refs/heads/main.zip)　·　[View fullscreen](docs/screenshots/cn-full-hd.png)
+**[▶ Open the simulator](https://lipacey.github.io/Tesla-Infotainment-Web-Simulator/)**　·　[Download deployment ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/releases/latest/download/Tesla-Infotainment-Web-Simulator-dist.zip)　·　[View fullscreen](docs/screenshots/cn-full-hd.png)
 
 Refreshed Model 3 · Mainland China interface · Live 3D · Offline maps
 
@@ -21,14 +21,16 @@ Refreshed Model 3 · Mainland China interface · Live 3D · Offline maps
 
 An AI-built, unofficial browser recreation of the refreshed Model 3 parking screen for mainland China. Rotate and customize the car on the left, and pan, zoom or search real road data on the right. The simulator retains the map position and route while the car fills the display.
 
-The simulator is intended for learning and demonstration. It is independent of Tesla and cannot connect to or control a real vehicle. The on-screen interface stays in Simplified Chinese. The [repository home](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#tesla-infotainment-web-simulator) includes both language versions on a single page.
+The simulator is intended for learning and demonstration. It is independent of Tesla and cannot connect to or control a real vehicle. The on-screen interface stays in Simplified Chinese.
 
 ## Quick start
+
+<sub>[简体中文](README.md#本地启动)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
 
 - **Online**　[Open the simulator](https://lipacey.github.io/Tesla-Infotainment-Web-Simulator/), then click **全屏** or press <kbd>F</kbd>.
 - **Offline**　[Download the ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/archive/refs/heads/main.zip), extract the whole project, and open `index.html`. Keep `src/` and `public/` beside it. The car and both built-in maps work offline.
 - **Local server**　Run `node server.mjs` and open [127.0.0.1:4173](http://127.0.0.1:4173/). This lets you test local HTTP modules and browser location.
-- **Drag-and-drop hosting**　Drop the `dist` folder into your static host's upload area. If you are starting from source, run `npm ci` and `npm run build:preview` to create it first. The deployed root should contain `index.html`, `src/` and `public/`. Enable HTTPS for the optional location feature.
+- **Drag-and-drop hosting**　Extract the [latest deployment ZIP](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator/releases/latest/download/Tesla-Infotainment-Web-Simulator-dist.zip) and drop the extracted folder into your static host’s upload area. If you are starting from source, run `npm ci` and `npm run build:preview` to create it first. The deployed root should contain `index.html`, `src/` and `public/`. Enable HTTPS for the optional location feature.
 - **Updating a live site**　Rebuild and upload the whole `dist/` folder. The stylesheet, startup script and map worker get new filenames when their content changes. If only the dock appears, refresh the page or press <kbd>Ctrl</kbd> + <kbd>F5</kbd> on a PC. In the car, close and reopen the tab while parked. Keep site data to preserve saved driver profiles and vehicle settings.
 
 ![The 1920 × 1080 layout with the parked vehicle and Hefei map](docs/screenshots/cn-full-hd.png)
@@ -36,6 +38,8 @@ The simulator is intended for learning and demonstration. It is independent of T
 Landscape fullscreen keeps the car and map side by side. Narrow portrait screens stack them and keep the divider draggable. The windowed canvas keeps a 16∶10 aspect ratio so the preferences can remain outside the car display.
 
 ## Controls
+
+<sub>[简体中文](README.md#操作指南)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
 
 | Action | How to use it |
 | --- | --- |
@@ -60,6 +64,8 @@ Landscape fullscreen keeps the car and map side by side. Narrow portrait screens
 
 ## Vehicle preferences
 
+<sub>[简体中文](README.md#外观与里程)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
+
 In windowed mode, open **参数 → 车辆**. The simulator makes room for the drawer and previews changes as you edit. Select **完成** to close it. **恢复默认** only resets the current vehicle settings tab.
 
 - Choose silver, pearl white, gray, blue or red. The standard, Lunar New Year and Christmas styles give 15 combinations.
@@ -79,6 +85,8 @@ In windowed mode, open **参数 → 车辆**. The simulator makes room for the d
 </table>
 
 ## Drivers and devices
+
+<sub>[简体中文](README.md#驾驶员与设备)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
 
 Open **参数 → 驾驶员** to choose or create a profile. In fullscreen, open the profile menu above the map and select **管理驾驶员资料**.
 
@@ -105,6 +113,8 @@ Profiles stay in the current browser. The simulator does not scan real devices, 
 
 ## Maps and location
 
+<sub>[简体中文](README.md#地图与定位)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
+
 The startup map is Baohe, Hefei. Use the globe icon or the place name at the lower right to switch to Jing’an, Shanghai. Try searching **合肥南站** or **静安寺** for a route preview. The lightning icon lists sample charging sites and the pin recenters the map.
 
 | Map | Coverage and behavior |
@@ -116,6 +126,8 @@ The startup map is Baohe, Hefei. Use the globe icon or the place name at the low
 [Map sources, licenses and extraction notes](public/assets/map/SOURCES.md). Preview routes, charger availability, traffic, travel times and charge estimates are demonstrations. Do not rely on them for driving.
 
 ## Performance
+
+<sub>[简体中文](README.md#性能实测)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
 
 Measured on one desktop in Chromium 145 at 1600 × 1000. Startup numbers are medians from three fresh browser contexts. Interaction measurements use the same 90-step pointer path.
 
@@ -132,6 +144,8 @@ Measured on one desktop in Chromium 145 at 1600 × 1000. Startup numbers are med
 Expansion and return each take about 0.58 seconds. These timings describe browser scheduling. Actual presentation depends on the display, browser and GPU. When supported, a worker draws the map using OffscreenCanvas. The app loads live 3D only when an interaction needs it. The 3.67 MiB model retains all 62 meshes and 179,692 triangles. It can fall back to the original 10.38 MiB GLB. Four tested car views produced identical pixels with either model.
 
 ## AI collaboration
+
+<sub>[简体中文](README.md#ai-分工)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
 
 **DeepSeek 1214　×　GPT 6.3 Astra　×　Opus 5.6**
 
@@ -205,6 +219,8 @@ Automated checks cover nine fullscreen sizes, 15 car styles, interrupted transit
 
 ## File index
 
+<sub>[简体中文](README.md#文件索引)　·　[↑ Contents](#tesla-infotainment-web-simulator)</sub>
+
 The repository contains **260 files**. The root files are shown below. Expand a group to see each file and its purpose. For drag-and-drop hosting, publish only the generated `dist/` folder.
 
 | File | Purpose |
@@ -216,7 +232,7 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 | [`server.mjs`](server.mjs) | Serves the source tree or previews only the deployment folder with `--dist`. |
 | [`package.json`](package.json) | Defines npm scripts and build dependencies. |
 | [`package-lock.json`](package-lock.json) | Pins exact package versions and integrity checks for repeatable builds. |
-| [`README.md`](README.md) | Bilingual guide, demos, performance measurements and file index. |
+| [`README.md`](README.md) | Chinese guide, demos, performance measurements and file index. |
 | [`README.en.md`](README.en.md) | Standalone English edition with the original Chinese button labels. |
 | [`NOTICE.md`](NOTICE.md) | Lists credits and licensing for models, maps, portraits and libraries. |
 
@@ -566,3 +582,9 @@ The repository contains **260 files**. The root files are shown below. Expand a 
 **Software**　[Three.js](src/vendor/LICENSE) · [Vector tile decoder](src/vendor/tiles/LICENSES.txt) · [Full notices](NOTICE.md)
 
 Tesla, Model 3 and the names and logos of featured apps belong to their respective owners.
+
+<div align="center">
+
+[↑ Back to top](#tesla-infotainment-web-simulator)　·　[简体中文](https://github.com/LIPACEY/Tesla-Infotainment-Web-Simulator#readme)
+
+</div>
